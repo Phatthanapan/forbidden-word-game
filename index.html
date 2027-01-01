@@ -80,7 +80,7 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 #games button{padding:8px 4px;min-height:52px;font-size:15px;line-height:1.25;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:400}
 #games button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none;font-weight:500}
 #bStart{position:sticky;bottom:0;z-index:1}
-#table{flex:none;padding:10px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line);max-height:78%;overflow-y:auto}
+#table{flex:0 1 auto;min-height:0;padding:10px 12px;display:grid;grid-auto-rows:max-content;gap:8px;border-bottom:1px solid var(--line);max-height:78%;overflow-y:auto}
 #table .pile{background:#8f1a10;color:#fff;border-radius:14px;padding:8px 12px;min-height:78px;display:flex;align-items:center;gap:12px}
 #table .pile p{flex:1;line-height:1.35}#table .pile .cards{display:flex;gap:4px;flex:none}
 #table .pile .cd{width:42px}
@@ -100,7 +100,12 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.fx i{position:absolute;top:-40px;width:18px;height:28px;border:2px solid var(--deep);animation:fall 2s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:no-preference){.shake{animation:shake .45s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}}
-.board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,calc(var(--h,100dvh) - 350px));min-width:min(100%,264px);margin:auto;aspect-ratio:1;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff3df}
+.bd #table{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:none}.bd #table>*{flex:none}
+.bd #table .bwrap{flex:0 1 min(100vw - 24px,736px);min-height:190px;container-type:size;display:grid;place-items:center}.bd #feed{flex:1 0 58px;min-height:58px;padding:7px 14px}
+@media(max-height:720px){:is(.bd,.drawing) #rail{padding:0 14px 6px}:is(.bd,.drawing) #rail .g{flex:0 0 auto;width:max-content;min-width:64px;max-width:130px}:is(.bd,.drawing) #rail .g>:not(.nm,.sub){display:none}.bd #table{padding:6px 12px;gap:6px}}
+@media(max-height:500px){#rail{padding:0 14px 6px}#rail .g{flex:0 0 auto!important;width:max-content;min-width:64px;max-width:130px}#rail .g>:not(.nm,.sub){display:none}#feed{min-height:44px}}
+.drawing #feed{min-height:58px;padding:7px 14px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100cqw,100cqh);aspect-ratio:1;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff3df}
 .board button{position:relative;padding:0;margin:0;min-height:0;min-width:0;border-radius:0;background:#fff3df;display:grid;place-items:center;aspect-ratio:1;line-height:0;touch-action:manipulation}.board button:disabled{opacity:1}
 .board svg{width:100%;height:100%;stroke-width:2;stroke-linejoin:round;pointer-events:none}.board .s0{fill:#fffdf8;stroke:#2b0d10}.board .s1{fill:#2b0d10;stroke:#fff3df}.board .up{fill:var(--paper);stroke:#2b0d10;stroke-width:1.500}
 .board.makhos .dk{background:#a5402f}.board.makruk button{background:#f3c98b;box-shadow:inset 0 0 0 .5px #7d4a1e}
@@ -685,7 +690,7 @@ const boardGame=g=>({
         b.disabled=!(next.has(i)||(my&&own(p,y.t)&&P.length<2));b.onclick=()=>{if(next.has(i)){const q=[...P,i],done=fit.find(m=>m.length===q.length&&q.every((x,j)=>m[j]===x));B.path=q;if(done){send('mv',{p:done});return}}else B.path=sel===i?[]:[i];paint()};box.append(b)}
       const row=el('div','row'),b=(t,k,f)=>{const x=el('button',k,t);x.onclick=f;return x},vs=el('p','vs'),sidesOf=i=>{const z=el('span','');z.append(el('i','pc'+i),document.createTextNode(y.sides[i].filter(p=>!S.gone.has(p)).map(nm).join(', ')||'-'));return z};vs.append(sidesOf(0),el('small','','เจอ'),sidesOf(1));
       const info=end?(y.win===null?'เสมอ: ':SIDE[y.win]+'ชนะ! ')+y.why:P.length===1&&!next.size?'ตัวนี้เดินไม่ได้'+(must?' ต้องกินก่อน':''):P.length>1?'กินต่อให้จบ':P.length?PNAME[g][bd[sel]&7]:my?(chk>=0?'โดนรุก! ต้องแก้':must?'ตาเธอ ต้องกิน':'ตาเธอ แตะตัวที่จะเดิน'):'ตาของ '+nm(this.cur(S))+(chk>=0?' โดนรุก!':'');
-      const n=[vs,box,el('p','dinfo',info+(y.c&&!end?' · นับ '+y.c.n+'/'+y.c.lim:''))];
+      const wrap=el('div','bwrap');wrap.append(box);const n=[vs,wrap,el('p','dinfo',info+(y.c&&!end?' · นับ '+y.c.n+'/'+y.c.lim:''))];
       if(end){if(inn)row.append(b('ไปต่อ','go',()=>send('fin')))}
       else if(sd>=0&&inn){if(!R.bot)row.append(y.offer===null?b('ขอเสมอ','quiet',()=>send('offer')):y.offer===sd?Object.assign(b('รอคำตอบขอเสมอ','quiet',null),{disabled:true}):b('ตกลงเสมอ','go',()=>send('offer')));row.append(b(B.sure?'แตะอีกครั้งเพื่อยอมแพ้':'ยอมแพ้','quiet',()=>{if(B.sure)return send('no');B.sure=true;paint()}))}
       else if(inn&&!y.bets.has(me)&&y.ply<10)row.append(...[0,1].map(t=>b('เชียร์ '+y.sides[t].map(nm).join(', '),'quiet',()=>send('bet',{t}))));
@@ -973,7 +978,7 @@ function paint(){
   if(R.bot&&on&&W&&(!prev||prev.startId!==S.startId))botTurn();
   if(on&&S.g==='slave'){openHand();if(R.bot)botCards()}
   /* หัว */
-  const mineTurn=on&&(S.g==='slave'?S.stage==='turn'&&S.sl.cur===me:S.g==='dummy'?S.stage!=='count'&&S.x.cur===me:!!GX[S.g]?.table&&GX[S.g].mine(S,me));document.body.classList.toggle('myturn',mineTurn);document.body.classList.toggle('cards',on&&(S.g==='slave'||!!GX[S.g]?.table));
+  const mineTurn=on&&(S.g==='slave'?S.stage==='turn'&&S.sl.cur===me:S.g==='dummy'?S.stage!=='count'&&S.x.cur===me:!!GX[S.g]?.table&&GX[S.g].mine(S,me));document.body.classList.toggle('myturn',mineTurn);document.body.classList.toggle('bd',on&&!!S.x?.bd);document.body.classList.toggle('cards',on&&(S.g==='slave'||!!GX[S.g]?.table));
   $('head').textContent=on?(W?'รอบ '+S.round:mineTurn?'ตาเธอแล้ว!':gameName(S.g)):S.round?'จบรอบ '+S.round:'รอเพื่อนเข้าวง';
   const up=R.links.filter(l=>l.ready).length;
   $('net').textContent=R.log.size>13000?'วงนี้เล่นมายาวมาก ตั้งวงใหม่ได้เลย':R.old?'มีเวอร์ชันใหม่ รีเฟรชหน้านี้ก่อนเล่น':R.bot?'โหมดซ้อมกับบอท':up?'วง '+R.code+' · '+here.length+' คน'+(mic.on?mic.ok?' · ไมค์ฟังอยู่':' · ไมค์ยังไม่ได้ยิน':''):Date.now()-R.t0>12000?'ต่อเน็ตของวงไม่ได้ กำลังลองใหม่':'กำลังต่อเข้าวง…';
@@ -1108,7 +1113,7 @@ function board(me,on){
   document.body.classList.toggle('drawing',!!d);$('pad').hidden=!d;$('tools').hidden=!mine;cv.classList.toggle('mine',!!mine);
   if(R.ink.key!==key){stroke=null;R.ink={key,ops:[]};const o=store.get('ink:'+R.code);if(key&&S.ps[S.draw.i]===me&&o?.key===key&&Array.isArray(o.ops))R.ink.ops=o.ops.filter(okOp);tool={c:0,w:0};if(mine)drawTools()}
   if(d)sizePad()}
-function sizePad(){const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||innerHeight,w=Math.round(Math.min($('pad').clientWidth-28,h*.42*CW/CH)),H=Math.round(w*CH/CW),q=devicePixelRatio||1;
+function sizePad(){const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||innerHeight,free=$('room').clientHeight-58-18-[document.querySelector('header'),$('rail'),$('claim'),$('tools'),$('say')].reduce((n,e)=>n+e.offsetHeight,0),w=Math.round(Math.min($('pad').clientWidth-28,Math.max(110,Math.min(h*.42,free))*CW/CH)),H=Math.round(w*CH/CW),q=devicePixelRatio||1;
   if(cv.width!==Math.round(w*q)){cv.style.width=w+'px';cv.style.height=H+'px';cv.width=Math.round(w*q);cv.height=Math.round(H*q)}inkDraw()}
 function inkDraw(){if(!inkRaf)inkRaf=requestAnimationFrame(()=>{inkRaf=0;if(!R)return;let L=[];
   for(const o of R.ink.ops){if(!o)break;if(o.x)L=[];else if(o.u)L.pop();else{const t=L.at(-1);if(t&&t.s===o.s)t.p.push(...o.p);else L.push({s:o.s,c:o.c,w:o.w,p:[...o.p]})}}
@@ -1202,7 +1207,8 @@ home();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.bot){if(mic.on&&mic.dead){mic.dead=false;try{micStart()}catch{micOff('ไมค์หยุดทำงาน')}}R.links.forEach(l=>{if(!l.ready||Date.now()-l.seen>20000)l.kick()});beat()}});
 setInterval(()=>{if(R){tick();if(Date.now()%5000<1000)paintSoon()}},1000);
 setInterval(()=>{if(R&&!R.bot&&!document.hidden)beat()},9000);
-const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px';document.body.classList.toggle('kb',vv.height<520);if(R&&!$('pad').hidden)sizePad()}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px';/* คีย์บอร์ดเปิดอยู่ = กำลังพิมพ์ และจอเตี้ยลงจากเดิมมาก จอเตี้ยเฉย ๆ ไม่นับ */if(fit.w!==innerWidth){fit.w=innerWidth;fit.max=0}fit.max=Math.max(fit.max,vv.height);document.body.classList.toggle('kb',/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)&&vv.height<fit.max*.78);if(R&&!$('pad').hidden)sizePad()}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);addEventListener('focusin',fit);addEventListener('focusout',()=>setTimeout(fit));fit()}
+if(self.ResizeObserver)new ResizeObserver(()=>{$('feed').scrollTop=$('feed').scrollHeight}).observe($('feed'));
 if(window.__TEST)window.__g={BRD,pos,think,isMeld,allMelds,darkPlan,DPT,ctx,QUIZ,CARD,GX,snd,mic,inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
 }
 </script></body></html>
