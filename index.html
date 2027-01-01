@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
-<title>คำต้องห้าม</title>
-<meta name="claude:search" content="Thai party word game for phones. Each player is a little ghost with a paper charm on its forehead showing a forbidden word that everyone else can see. Friends chat and bait each other; whoever says their own word is out. Red and yellow shrine-poster look. Similar to the forbidden word or don't-say-it headband game. Includes practice against bots.">
+<title>เกมแก๊งผี</title>
+<meta name="claude:search" content="Thai party games for phones, played together in one room opened from a link. Two games: a forbidden word game where you must not say the word on your own forehead, and Slave, the Thai President-style card game where you race to empty your hand. Players are little ghosts on a red and yellow shrine-poster look. Includes practice against bots.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d5331f">
-<meta property="og:title" content="คำต้องห้าม">
-<meta property="og:description" content="ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดเมื่อไหร่ ตกรอบ">
+<meta property="og:title" content="เกมแก๊งผี">
+<meta property="og:description" content="คำต้องห้ามและไพ่สลาฟ เล่นกับเพื่อนในวงเดียวกัน">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@700&family=Mitr:wght@400;500;600&display=swap">
 <style>
 :root{--red:#d5331f;--deep:#a81f12;--paper:#ffd94d;--ink:#2b0d10;--sheet:#fffaf3;--line:#ecdccb;--dim:#7a5a55}
@@ -63,7 +63,7 @@ header button{min-height:44px;padding:6px 12px;background:var(--deep);color:#fff
 .chips button{min-height:44px;padding:6px 14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:400}
 .chips button[aria-pressed=true]{background:var(--paper);box-shadow:inset 0 0 0 2px var(--deep);font-weight:500}
 a.line{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;border-radius:14px;background:#06c755;color:#06280f;font-weight:600;text-decoration:none;padding:8px 14px}
-#feed{flex:1 1 90px;min-height:90px;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+#feed{flex:1 1 76px;min-height:76px;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .m{max-width:82%;align-self:flex-start}
 .m i{display:block;font-style:normal;font-size:13px;color:var(--dim)}
 .m span{display:inline-block;background:#f4e6d6;border-radius:4px 16px 16px 16px;padding:7px 13px;overflow-wrap:anywhere}
@@ -71,7 +71,36 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 .m.hit span{background:var(--red)!important;color:#fff;font-weight:500}
 .n{align-self:center;text-align:center;font-size:14px;color:var(--dim)}
 .n.big{background:var(--paper);color:var(--deep);border:2px solid var(--deep);font-weight:600;font-size:16px;padding:8px 14px;border-radius:6px}
-#claim{background:var(--paper);padding:10px 14px;display:grid;gap:8px;border-bottom:2px solid var(--deep)}
+#claim{background:var(--paper);padding:10px 14px;display:grid;gap:8px;border-bottom:2px solid var(--deep);flex:0 1 auto;overflow-y:auto;min-height:64px}
+#claim h2{font-size:20px;line-height:1.3;font-weight:600}
+#claim p{font-size:15px;line-height:1.4}
+#claim .chips button{box-shadow:inset 0 0 0 2px var(--deep)}#claim .chips button[aria-pressed=true]{background:var(--deep);color:#fff}
+#claim .row button{min-height:44px;padding:6px 12px}
+#games{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#games button{padding:8px 4px;min-height:52px;font-size:15px;line-height:1.25;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:400}
+#games button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none;font-weight:500}
+#bStart{position:sticky;bottom:0;z-index:1}
+#table{flex:none;padding:10px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line);max-height:78%;overflow-y:auto}
+#table .pile{background:#8f1a10;color:#fff;border-radius:14px;padding:8px 12px;min-height:78px;display:flex;align-items:center;gap:12px}
+#table .pile p{flex:1;line-height:1.35}#table .pile .cards{display:flex;gap:4px;flex:none}
+#table .pile .cd{width:42px}
+.hand{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px 4px;max-width:440px;width:100%;margin:auto;padding-top:8px}
+.cd{min-height:0;width:100%;aspect-ratio:.68;padding:2px 0 3px;border-radius:7px;background:#fff;border:1.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;font-weight:600;font-size:18px;line-height:1;color:var(--ink)}
+.cd.r{color:#c81e10}.cd svg{width:17px;height:17px;fill:currentColor;display:block}
+.cd.no{background:#eadfd2;color:#8a7670;border-color:#b9a79c}.cd.no.r{color:#b9776f}
+.cd.new{box-shadow:0 0 0 3px var(--paper)}
+.cd[aria-pressed=true]{transform:translateY(-8px);background:var(--paper);border-width:2.5px}
+.myturn #head{background:var(--paper);color:var(--deep);border-radius:8px;padding:2px 10px;width:max-content;max-width:100%}
+.kb.cards #table{display:none}.cards #feed{min-height:44px}.cards #rail .g{flex-basis:70px}.cards #rail{padding-bottom:6px}
+#pad{flex:none;padding:8px 14px 6px;border-bottom:1px solid var(--line);background:#f1e3d2}
+#cv{display:block;margin:auto;background:#fff;border-radius:10px;border:2px solid var(--ink)}
+#cv.mine{touch-action:none;cursor:crosshair}
+#tools{display:flex;justify-content:space-between;gap:4px;padding-top:6px}
+#tools button{flex:1 1 0;max-width:52px;min-height:44px;padding:0;border-radius:10px;display:grid;place-items:center;background:none}
+#tools i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:block}
+#tools [aria-pressed=true]{background:var(--paper);box-shadow:inset 0 0 0 2px var(--deep)}
+#tools svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kb.drawing #rail{display:none}.kb.drawing header{padding-bottom:8px}
 #say{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--sheet)}
 #say input{flex:1}#say button{flex:none}
 dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,420px);background:var(--sheet);color:var(--ink)}
@@ -83,8 +112,8 @@ dialog .big{font:700 34px/1.3 Mali,sans-serif;color:var(--deep);background:var(-
 </style></head><body>
 
 <main id="home">
-  <h1>คำต้องห้าม</h1>
-  <p class="lead">ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดเมื่อไหร่ ตกรอบ</p>
+  <h1>เกมแก๊งผี</h1>
+  <p class="lead">ตั้งวง ส่งลิงก์ให้เพื่อน แล้วเลือกเกมเล่นด้วยกัน</p>
   <div class="trio" id="trio" aria-hidden="true"></div>
   <div class="card">
     <label for="name">ชื่อที่เพื่อนเรียก</label>
@@ -95,13 +124,12 @@ dialog .big{font:700 34px/1.3 Mali,sans-serif;color:var(--deep);background:var(-
       <button class="go" id="bNew">ตั้งวงใหม่</button>
       <div class="row"><input type="text" id="code" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="รหัสวง" placeholder="มีรหัสวง 6 ตัว"><button class="quiet fit" id="bJoin">เข้าวง</button></div>
     </div>
-    <button class="quiet" id="bBot">ซ้อมกับบอทก่อน</button>
+    <button class="quiet" id="bBot">ซ้อมกับบอท</button>
     <p id="previewNote" hidden style="font-size:14px;color:var(--dim)">หน้านี้เป็นตัวอย่างสำหรับซ้อมกับบอท วงออนไลน์กับเพื่อนจะเปิดเมื่อเกมขึ้นลิงก์จริง</p>
   </div>
   <ul class="rules">
-    <li><b>หลอกให้เพื่อนพูด</b>แตะผีเพื่อนเพื่อดูคำและไอเดียหลอกถาม</li>
-    <li><b>พิมพ์คุยในวง</b>เกมจับให้เองทันทีที่ใครพิมพ์คำของตัวเอง</li>
-    <li><b>หรือคุยกันสด ๆ</b>ได้ยินใครหลุดปาก แตะผีคนนั้นแล้วกดจับ มีเพื่อนยืนยันอีกคนก็ตกรอบ</li>
+    <li><b>คำต้องห้าม</b>ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดเมื่อไหร่ตกรอบ</li>
+    <li><b>สลาฟ</b>ไพ่เห็นเฉพาะของตัวเอง แข่งกันทิ้งให้หมดมือ คนแรกเป็นคิง คนสุดท้ายเป็นสลาฟแล้วต้องส่งไพ่ดีให้คิง</li>
   </ul>
 </main>
 
@@ -115,11 +143,15 @@ dialog .big{font:700 34px/1.3 Mali,sans-serif;color:var(--deep);background:var(-
         <div class="code" id="codeBig"></div>
         <div class="row"><a class="line" id="aLine" target="_blank" rel="noopener">ส่งเข้ากลุ่ม LINE</a><button class="quiet" id="bCopy">คัดลอกลิงก์</button></div>
       </div>
+      <div id="games" role="group" aria-label="เลือกเกม"></div>
+      <p id="gameP"></p>
       <div class="chips" id="packs" role="group" aria-label="ชุดคำ"></div>
       <div class="chips" id="mins" role="group" aria-label="เวลาต่อรอบ"></div>
       <button class="go" id="bStart"></button>
     </section>
     <section id="claim" hidden></section>
+    <section id="table" hidden></section>
+    <section id="pad" hidden><canvas id="cv" aria-label="กระดานวาดรูป"></canvas><div id="tools" role="group" aria-label="เครื่องมือวาด"></div></section>
     <div id="feed" aria-live="polite"></div>
     <form id="say"><input type="text" id="txt" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="พิมพ์คุยในวง" placeholder="พิมพ์คุย… ระวังหลุดปาก"><button class="go">ส่ง</button></form>
   </div>
@@ -208,6 +240,27 @@ close:['ภาษาเพื่อนสนิท',`กู|อันนี้�
 const WORDS={};
 for(const k in PACKS)PACKS[k][2]=PACKS[k][1].split('\n').map(l=>{const[w,hint,ex]=l.split('|');WORDS[w]={hint,ex:ex?ex.split(','):[]};return w});
 
+/* จับคนโกหก: หมวด | คำลับ */
+const SPY=Object.fromEntries(`สถานที่|ตลาดนัด,โรงพยาบาล,สนามบิน,วัด,ทะเล,โรงหนัง,ร้านตัดผม,สวนสัตว์,คอนเสิร์ต,ห้องน้ำ,เซเว่น,สถานีตำรวจ
+อาหาร|ส้มตำ,หมูกระทะ,ก๋วยเตี๋ยว,ผัดไทย,ต้มยำกุ้ง,ข้าวมันไก่,พิซซ่า,ซูชิ,ไข่เจียว,ลูกชิ้นปิ้ง,ข้าวเหนียวมะม่วง,ชาบู
+สัตว์|แมว,ช้าง,งู,เพนกวิน,จระเข้,ยุง,ควาย,กระต่าย,ฉลาม,ตุ๊กแก,นกแก้ว,ลิง
+ของใช้|ร่ม,พัดลม,ไม้กวาด,หมอน,กระจก,แปรงสีฟัน,กรรไกร,รองเท้าแตะ,ปลั๊กพ่วง,กระเป๋าเงิน,นาฬิกาปลุก,ตู้เย็น
+อาชีพ|หมอ,ครู,ตำรวจ,นักร้อง,คนขับวิน,เชฟ,นักบิน,หมอดู,ช่างตัดผม,นักมวย,ยูทูบเบอร์,ไรเดอร์ส่งอาหาร
+กิจกรรม|ว่ายน้ำ,ร้องคาราโอเกะ,ตกปลา,ถ่ายเซลฟี่,วิ่งมาราธอน,ตั้งแคมป์,ดูดวง,ซักผ้า,เล่นสงกรานต์,ลอยกระทง,จีบกัน,สอบ
+เรื่องผีและหนัง|ผีกระสือ,แวมไพร์,ซอมบี้,แม่นาค,ซูเปอร์ฮีโร่,มนุษย์ต่างดาว,นางเงือก,มัมมี่,แม่มด,หุ่นยนต์,ไดโนเสาร์,เจ้าหญิง`.split('\n').map(l=>{const[a,b]=l.split('|');return[a,b.split(',')]}));
+const DRAW=`แมว,ช้าง,งู,ปลาหมึก,เต่า,ผีเสื้อ,ไดโนเสาร์,ยีราฟ,เพนกวิน,ยุง,กบ,หอยทาก,จระเข้,พิซซ่า,ไอติม,แตงโม,กล้วย,ไข่ดาว,ชานมไข่มุก,ลูกชิ้นปิ้ง,ก๋วยเตี๋ยว,เค้กวันเกิด,ส้มตำ,ทุเรียน,ข้าวโพด,ร่ม,แว่นตา,กรรไกร,พัดลม,หมวก,รองเท้าแตะ,แปรงสีฟัน,กุญแจ,นาฬิกา,เทียน,กีตาร์,หลอดไฟ,ตู้เย็น,บันได,โทรทัศน์,รถไฟ,จักรยาน,เครื่องบิน,เรือดำน้ำ,ตุ๊กตุ๊ก,จรวด,บอลลูน,ภูเขาไฟ,สายรุ้ง,ต้นมะพร้าว,ฝนตก,พระจันทร์,ดอกทานตะวัน,เกาะ,น้ำตก,บ้าน,ปราสาท,วัด,ชิงช้า,สไลเดอร์,ผีกระสือ,หุ่นยนต์,นางเงือก,โจรสลัด,ซานต้า,แวมไพร์,มนุษย์ต่างดาว,นักบินอวกาศ,นักมวย,ตกปลา,ว่ายน้ำ,นอนกรน,อกหัก,ร้องไห้,ปวดฟัน,เซลฟี่,ลอยกระทง,สงกรานต์,ฟุตบอล,สเก็ตบอร์ด`.split(',');
+/* สลาฟ: ไพ่ 0..51 เรียงจากเล็กไปใหญ่ (3 ดอกจิก = 0, 2 โพดำ = 51) */
+const RANK=['3','4','5','6','7','8','9','10','J','Q','K','A','2'],SUIT=['ดอกจิก','ข้าวหลามตัด','โพแดง','โพดำ'];
+const cardName=c=>RANK[c>>2]+' '+SUIT[c&3];
+const isSet=c=>c.length>0&&c.length<5&&c.every(x=>x>>2===c[0]>>2);
+const beats=(c,top,tong)=>isSet(c)&&(!top||(c.length===top.length?Math.max(...c)>Math.max(...top):!!tong&&top.length<3&&c.length===top.length+2));
+const titles=n=>n<2?['คิง']:n===2?['คิง','สลาฟ']:n===3?['คิง','ประชาชน','สลาฟ']:['คิง','ควีน',...Array(n-4).fill('ประชาชน'),'รองสลาฟ','สลาฟ'];
+const swapPlan=n=>n>3?[[0,n-1,2],[1,n-2,1]]:[[0,n-1,1]];
+/* spy กับ draw ยังไม่เปิดให้เลือก รอทดสอบ */
+const MENU=['word','slave'];
+const GAMES={slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน เล่นได้ 2-8 คน',2],word:['คำต้องห้าม','หลอกเพื่อนให้พูดคำบนหน้าผากตัวเอง แตะผีเพื่อนเพื่อดูไอเดียหลอก',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
+const gameName=g=>GAMES[g][0].replace('\u200b','');
+
 /* ตรวจคำ: รวมรูปสระอำ/แ ที่พิมพ์คนละแบบ ตัดช่องว่างและตัวลากยาว */
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33').replace(/เเ/g,'แ').replace(/[\s\u200B-\u200D\uFEFF.,!?'"()\-_~*ๆ]/g,'').replace(/([^\d])\1{2,}/gu,'$1');
 const hit=(word,text)=>{
@@ -217,35 +270,118 @@ const hit=(word,text)=>{
   return false};
 
 /* ---------- สถานะเกม คำนวณจากบันทึกเหตุการณ์ชุดเดียวกันทุกเครื่อง ---------- */
-const KINDS={join:1,leave:1,start:1,msg:1,catch:1,time:1,stop:1};
+const KINDS={join:1,leave:1,pick:1,start:1,msg:1,catch:1,next:1,ballot:1,vote:1,guess:1,play:1,pass:1,give:1,time:1,stop:1};
 const str=(s,n)=>typeof s==='string'&&s.length>0&&s.length<=n;
-const valid=e=>e&&str(e.id,40)&&str(e.by,20)&&Number.isInteger(e.l)&&e.l>0&&e.l<1e9&&Object.hasOwn(KINDS,e.k)&&(e.k!=='msg'||str(e.x,300))&&(e.k!=='join'||str(e.name,20))&&(e.k!=='start'||(e.words&&typeof e.words==='object'&&Object.values(e.words).every(w=>str(w,40))&&e.dur>=3e4&&e.dur<=36e5));
+const goodStart=e=>{if(!(e.dur>=1e4&&e.dur<=36e5))return false;
+  if(e.g==='word')return !!e.words&&typeof e.words==='object'&&Object.values(e.words).every(w=>str(w,40));
+  if(!Array.isArray(e.ps)||e.ps.length>40||!e.ps.every(p=>str(p,20))||new Set(e.ps).size!==e.ps.length)return false;
+  if(e.g==='slave')return e.ps.length>1&&e.ps.length<9&&!!e.hands&&!!e.cnt&&e.ps.every(p=>str(e.hands[p],3000)&&e.cnt[p]>0&&e.cnt[p]<30)&&e.ps.includes(e.first)&&Array.isArray(e.swaps)&&e.swaps.length<3&&e.swaps.every(w=>e.ps.includes(w.from)&&e.ps.includes(w.to)&&str(w.a,900)&&str(w.b,900)&&(w.n===1||w.n===2));
+  if(e.g==='spy')return e.ps.includes(e.liar)&&Object.hasOwn(SPY,e.cat)&&SPY[e.cat].includes(e.word);
+  return e.g==='draw'&&Array.isArray(e.ws)&&e.ws.length===e.ps.length&&e.ws.every(w=>str(w,40))};
+const valid=e=>e&&str(e.id,40)&&str(e.by,20)&&Number.isInteger(e.l)&&e.l>0&&e.l<1e9&&Object.hasOwn(KINDS,e.k)&&(e.k!=='msg'||str(e.x,300))&&(e.k!=='join'||(str(e.name,20)&&(e.pk===undefined||str(e.pk,120))))&&(e.k!=='play'||(Array.isArray(e.c)&&e.c.length<5&&new Set(e.c).size===e.c.length&&e.c.every(x=>Number.isInteger(x)&&x>=0&&x<52)))&&(e.k!=='give'||e.auto||(str(e.a,900)&&str(e.b,900)))&&(e.k!=='pick'||Object.hasOwn(GAMES,e.g))&&(e.k!=='start'||goodStart(e));
 const order=(a,b)=>a.l-b.l||(a.id<b.id?-1:1);
 function reduce(evs){
-  const s={players:new Map,round:0,phase:'lobby',words:new Map,out:new Map,votes:new Map,feed:[],used:[],last:new Map,winners:[],startId:null,dur:0};
+  const s={g:'word',next:'word',players:new Map,round:0,phase:'lobby',ps:[],gone:new Set,words:new Map,out:new Map,votes:new Map,feed:[],used:[],last:new Map,winners:[],startId:null,key:'',st:'',ranks:[]};
+  let T=0;
   const nm=p=>s.players.get(p)?.name||'ใครสักคน';
-  const alive=()=>[...s.words.keys()].filter(p=>!s.out.has(p));
   const note=(x,big)=>s.feed.push({x,big});
-  const end=why=>{s.phase='over';s.winners=why==='stop'?[]:alive();s.votes.clear();
-    for(const p of s.winners){const q=s.players.get(p);if(q)q.score++}
-    note(why==='stop'?'จบรอบก่อนเวลา ไม่นับแต้ม':s.winners.length?(why==='time'?'หมดเวลา! รอดไปได้: ':'ผู้รอดชีวิต: ')+s.winners.map(nm).join(', '):'ไม่มีใครรอด',true)};
-  const drop=(p,how)=>{s.out.set(p,how);s.votes.delete(p);if(alive().length<=1)end('last')};
+  const stage=(n,dur,i=0)=>{s.stage=n;s.st=n+':'+i;s.key=s.startId+':'+s.st;s.stageT=T;s.stageDur=dur};
+  const act=()=>s.ps.filter(p=>!s.gone.has(p));
+  const give=(p,n)=>{const q=s.players.get(p);if(q)q.score+=n};
+  const close=(win,text)=>{s.phase='over';s.winners=win;s.votes.clear();note(text,true)};
+  const halt=()=>close([],'จบรอบก่อนเวลา ไม่นับแต้ม');
+  /* คำต้องห้าม */
+  const alive=()=>s.ps.filter(p=>!s.out.has(p));
+  const wordEnd=late=>{const a=alive();a.forEach(p=>give(p,1));close(a,a.length?(late?'หมดเวลา! รอดไปได้: ':'ผู้รอดชีวิต: ')+a.map(nm).join(', '):'ไม่มีใครรอด')};
+  const drop=(p,how)=>{s.out.set(p,how);s.votes.delete(p);if(alive().length<=1)wordEnd()};
+  /* จับคนโกหก */
+  const spySkip=()=>{const y=s.spy;while(y.turn<s.ps.length&&s.gone.has(s.ps[y.turn]))y.turn++;if(y.turn>=s.ps.length&&!y.full){y.full=true;note('ใบ้ครบทุกคนแล้ว คุยกันต่อ หรือกดเริ่มโหวตได้เลย')}};
+  const spyEnd=(liarWins,text)=>{const y=s.spy,w=liarWins?[y.liar]:act().filter(p=>p!==y.liar);w.forEach(p=>give(p,liarWins?2:1));close(w,text+' คำลับคือ “'+y.word+'”')};
+  const tally=()=>{const y=s.spy,c=new Map;for(const w of y.ballots.values())c.set(w,(c.get(w)||0)+1);const top=[...c].sort((a,b)=>b[1]-a[1]);
+    if(!top.length||top[1]?.[1]===top[0][1])return spyEnd(true,'โหวตไม่ลงตัว คนโกหกคือ '+nm(y.liar)+' รอดไปได้!');
+    if(top[0][0]!==y.liar)return spyEnd(true,'จับผิดตัว! '+nm(top[0][0])+' ไม่ได้โกหก คนโกหกคือ '+nm(y.liar));
+    note('จับได้แล้ว! คนโกหกคือ '+nm(y.liar)+' เหลือโอกาสเดาคำลับครั้งเดียว',true);stage('guess',45e3)};
+  const countVotes=()=>{const y=s.spy,a=act();for(const[p,w]of y.ballots)if(s.gone.has(p)||s.gone.has(w))y.ballots.delete(p);if(y.ballots.size&&y.ballots.size>=a.length)tally()};
+  /* วาดรูปทายคำ */
+  const drawer=()=>s.ps[s.draw.i];
+  const turn=i=>{const d=s.draw;while(i<s.ps.length&&s.gone.has(s.ps[i]))i++;
+    if(i>=s.ps.length){const m=Math.max(0,...d.pts.values()),w=m?act().filter(p=>d.pts.get(p)===m):[];return close(w,w.length?'จบเกม! ชนะด้วย '+m+' แต้ม: '+w.map(nm).join(', '):'จบเกม ไม่มีใครได้แต้ม')}
+    d.i=i;d.ok=[];d.word=d.ws[i];stage('draw',d.dur,i);note('ตาของ '+nm(drawer())+' วาด ('+(i+1)+'/'+s.ps.length+')',true)};
+  const reveal=why=>{note(why+' คำคือ “'+s.draw.word+'”',true);stage('reveal',8e3,s.draw.i)};
+  const pt=(p,n)=>{s.draw.pts.set(p,(s.draw.pts.get(p)||0)+n);give(p,n)};
+  const allGot=()=>{if(s.stage==='draw'&&s.draw.ok.filter(p=>!s.gone.has(p)).length>=act().length-1)reveal('ทายถูกครบทุกคน!')};
+
+  /* สลาฟ */
+  const L=()=>s.sl,slIn=p=>L().cnt.get(p)>0&&!s.gone.has(p)&&L().fallen!==p;
+  const slStage=p=>{const y=L();y.cur=p;y.no++;stage('turn',y.dur,y.no)};
+  const after=(p,f)=>{const i=s.ps.indexOf(p);for(let k=1;k<=s.ps.length;k++){const q=s.ps[(i+k)%s.ps.length];if(q!==p&&f(q))return q}return null};
+  const slEnd=()=>{const y=L(),rest=s.ps.filter(slIn),rank=[...y.done,...rest,...(y.fallen&&!s.gone.has(y.fallen)?[y.fallen]:[])].filter(p=>!s.gone.has(p));
+    s.ranks=rank;const t=titles(rank.length);rank.forEach((p,i)=>give(p,rank.length-1-i));close(rank.slice(0,1),rank.map((p,i)=>t[i]+': '+nm(p)).join(' · '))};
+  const slNext=from=>{const y=L();if(s.ps.filter(slIn).length<2)return slEnd();
+    const q=after(from,p=>slIn(p)&&!y.passed.has(p)&&p!==y.top?.by);if(y.top&&q)return slStage(q);
+    const w=y.top?(slIn(y.top.by)?y.top.by:after(y.top.by,slIn)):after(from,slIn);y.top=null;y.passed.clear();y.opened=true;slStage(w)};
+  const slGo=()=>{const y=L();for(const w of y.swaps){y.cnt.set(w.from,y.cnt.get(w.from)-w.n);y.cnt.set(w.to,y.cnt.get(w.to)+w.n)}y.swapped=true;note(nm(y.first)+' เริ่มก่อน');slStage(slIn(y.first)?y.first:after(y.first,slIn))};
+
   for(const e of evs){
-    const P=s.players.get(e.by),on=s.phase==='playing';
-    if(e.k==='join'){if(P){const back=P.left;P.name=e.name;P.left=false;if(back)note(nm(e.by)+' กลับเข้าวง')}else{s.players.set(e.by,{id:e.by,name:e.name,bot:!!e.bot,left:false,score:0,c:s.players.size});note(e.name+' เข้าวง')}}
+    T=e.t;const P=s.players.get(e.by),on=s.phase==='playing',G=s.g;
+    if(e.k==='join'){if(P){const back=P.left;P.name=e.name;P.pk=e.pk;P.left=false;if(back)note(nm(e.by)+' กลับเข้าวง')}else{s.players.set(e.by,{id:e.by,name:e.name,pk:e.pk,bot:!!e.bot,left:false,score:0,c:s.players.size});note(e.name+' เข้าวง')}}
     else if(!P)continue;
-    else if(e.k==='leave'){const w=e.who||e.by,q=s.players.get(w);if(q&&!q.left){q.left=true;note(q.name+' ออกจากวง');if(on&&s.words.has(w)&&!s.out.has(w))drop(w,'left')}}
-    else if(e.k==='start'){if(on||e.r!==s.round+1)continue;const ws=Object.entries(e.words).filter(([p])=>s.players.has(p));if(ws.length<2)continue;
-      s.round=e.r;s.phase='playing';s.words=new Map(ws);s.out=new Map;s.votes=new Map;s.last=new Map;s.winners=[];s.dur=e.dur;s.startId=e.id;s.startT=e.t;s.used.push(...ws.map(w=>w[1]));note('รอบ '+e.r+' เริ่ม! แปะยันต์ครบแล้ว หลอกกันได้เลย',true)}
-    else if(e.k==='msg'){const h=on&&s.words.has(e.by)&&!s.out.has(e.by)&&hit(s.words.get(e.by),e.x);s.last.set(e.by,e.t);s.feed.push({by:e.by,x:e.x,hit:h});
-      if(h){note(nm(e.by)+' หลุดพูดคำว่า “'+s.words.get(e.by)+'” ตกรอบ!',true);drop(e.by,'said')}}
-    else if(e.k==='catch'){if(!on||e.r!==s.round||e.by===e.who||!s.words.has(e.by)||!s.words.has(e.who)||s.out.has(e.who))continue;
-      let v=s.votes.get(e.who);if(!v)s.votes.set(e.who,v=new Set);if(e.no){if(!v.has(e.by)){v.no=(v.no||new Set).add(e.by)}}else v.add(e.by);
+    else if(e.k==='leave'){const w=e.who||e.by,q=s.players.get(w);if(!q||q.left)continue;q.left=true;note(q.name+' ออกจากวง');
+      if(!on||!s.ps.includes(w)||s.gone.has(w))continue;s.gone.add(w);
+      if(G==='word'){if(!s.out.has(w))drop(w,'left')}
+      else if(act().length<2)halt();
+      else if(G==='slave'){const y=s.sl;y.passed.delete(w);if(s.stage!=='swap'){if(s.ps.filter(slIn).length<2)slEnd();else if(y.cur===w)slNext(w)}}
+      else if(G==='spy'){if(w===s.spy.liar)close([],'คนโกหกหนีออกจากวงไปแล้ว! รอบนี้ไม่นับแต้ม');else if(s.stage==='clue')spySkip();else if(s.stage==='vote')countVotes()}
+      else if(s.stage==='draw'){if(w===drawer())reveal('คนวาดออกไปแล้ว');else allGot()}}
+    else if(e.k==='pick'){if(!on&&s.next!==e.g){s.next=e.g;note(nm(e.by)+' เลือกเกม '+gameName(e.g))}}
+    else if(e.k==='start'){if(on||e.r!==s.round+1)continue;
+      const ps=(e.g==='word'?Object.keys(e.words):e.ps).filter(p=>s.players.has(p));if(ps.length<GAMES[e.g][2]||(e.g!=='word'&&ps.length!==e.ps.length))continue;
+      Object.assign(s,{g:e.g,next:e.g,round:e.r,phase:'playing',ps,gone:new Set,words:new Map,out:new Map,votes:new Map,last:new Map,winners:[],startId:e.id,startT:e.t,spy:null,draw:null,sl:null});
+      if(e.g==='word'){s.words=new Map(ps.map(p=>[p,e.words[p]]));s.used.push(...s.words.values());stage('play',e.dur);note('รอบ '+e.r+' เริ่ม! แปะยันต์ครบแล้ว หลอกกันได้เลย',true)}
+      else if(e.g==='slave'){const sw=e.swaps;s.sl={hands:e.hands,cnt:new Map(ps.map(p=>[p,e.cnt[p]])),swaps:sw,gave:new Map,first:e.first,fc:sw.length?null:e.fc,king:sw.length&&e.fall?s.ranks[0]:null,tong:!!e.tong,dur:e.dur,top:null,passed:new Set,done:[],played:new Set,fallen:null,cur:null,no:0,opened:!!sw.length};
+        note('ตาที่ '+e.r+' แจกไพ่แล้ว'+(sw.length?' คิงกับสลาฟแลกไพ่กัน':''),true);if(sw.length)stage('swap',45e3);else slGo()}
+      else if(e.g==='spy'){s.spy={liar:e.liar,word:e.word,cat:e.cat,turn:0,ballots:new Map};s.used.push(e.word);stage('clue',e.dur);note('รอบ '+e.r+' เริ่ม! มีคนโกหกหนึ่งคนในวงนี้',true)}
+      else{s.draw={ws:e.ws,dur:e.dur,i:0,ok:[],pts:new Map};s.used.push(...e.ws);turn(0)}}
+    else if(e.k==='msg'){const f={by:e.by,x:e.x};s.last.set(e.by,e.t);
+      if(on&&G==='draw'&&s.stage==='draw'&&hit(s.draw.word,e.x)){const d=s.draw;
+        if(e.by===drawer()||d.ok.includes(e.by)||!act().includes(e.by)){f.x='•••';s.feed.push(f);continue}
+        pt(e.by,[3,2][d.ok.length]||1);pt(drawer(),1);d.ok.push(e.by);note(nm(e.by)+' ทายถูก!',true);allGot();continue}
+      s.feed.push(f);
+      if(on&&G==='word'&&s.words.has(e.by)&&!s.out.has(e.by)&&hit(s.words.get(e.by),e.x)){f.hit=true;note(nm(e.by)+' หลุดพูดคำว่า “'+s.words.get(e.by)+'” ตกรอบ!',true);drop(e.by,'said')}
+      else if(on&&G==='spy'&&s.stage==='clue'&&s.ps[s.spy.turn]===e.by){f.clue=true;s.spy.turn++;spySkip()}}
+    else if(!on||e.r!==s.round)continue;
+    else if(e.k==='stop')halt();
+    else if(e.k==='time'){if(e.st!==s.st)continue;
+      if(G==='word')wordEnd(true);
+      else if(s.stage==='swap')slGo();
+      else if(s.stage==='turn'){const y=s.sl,c=y.cur;note('หมดเวลา '+nm(c)+(y.top?' ผ่าน':' เสียสิทธิ์เปิด'));if(y.top)y.passed.add(c);slNext(c)}
+      else if(s.stage==='clue'){note('หมดเวลาคุย โหวตได้เลย',true);stage('vote',6e4)}
+      else if(s.stage==='vote')tally();
+      else if(s.stage==='guess')spyEnd(false,'เดาไม่ทัน!');
+      else if(s.stage==='draw')reveal('หมดเวลา!');
+      else turn(s.draw.i+1)}
+    else if(!s.ps.includes(e.by)||s.gone.has(e.by))continue;
+    else if(G==='slave'){const y=s.sl;if(e.st!==s.st)continue;
+      if(s.stage==='swap'){if(e.k==='give'&&y.swaps.some(w=>w.from===e.by)&&!y.gave.has(e.by)){y.gave.set(e.by,e.auto?null:{a:e.a,b:e.b});if(y.swaps.every(w=>y.gave.has(w.from)||s.gone.has(w.from)))slGo()}continue}
+      if(e.by!==y.cur)continue;
+      if(e.k==='pass'){if(y.top){y.passed.add(e.by);slNext(e.by)}}
+      else if(e.k==='play'){const c=e.c;if(!beats(c,y.top?.c,y.tong)||c.some(x=>y.played.has(x))||c.length>y.cnt.get(e.by)||(!y.opened&&y.fc!=null&&e.by===y.first&&!c.includes(y.fc)))continue;
+        y.opened=true;c.forEach(x=>y.played.add(x));y.cnt.set(e.by,y.cnt.get(e.by)-c.length);y.top={by:e.by,c:[...c].sort((a,b)=>a-b)};
+        if(!y.cnt.get(e.by)){y.done.push(e.by);note(nm(e.by)+' หมดมือเป็นคนที่ '+y.done.length+'!',true);
+          if(y.done.length===1&&y.king&&y.king!==e.by&&slIn(y.king)){y.fallen=y.king;note('คิงล่ม! '+nm(y.king)+' ตกเป็นสลาฟทันที',true)}}
+        slNext(e.by)}}
+    else if(e.k==='catch'){if(G!=='word'||e.by===e.who||!s.words.has(e.who)||s.out.has(e.who))continue;
+      let v=s.votes.get(e.who);if(!v)s.votes.set(e.who,v=new Set);if(e.no){if(!v.has(e.by))v.no=(v.no||new Set).add(e.by)}else v.add(e.by);
       const voters=s.words.size-1,need=Math.min(2,voters);
       if(v.size>=need){note(nm(e.who)+' โดนจับได้ว่าพูด “'+s.words.get(e.who)+'” ตกรอบ!',true);drop(e.who,'caught')}
       else if(v.no&&v.no.size>voters-need){s.votes.delete(e.who);note('ไม่มีใครยืนยัน '+nm(e.who)+' รอดไป')}}
-    else if(e.k==='time'){if(on&&e.r===s.round)end('time')}
-    else if(e.k==='stop'){if(on&&e.r===s.round)end('stop')}
+    else if(e.k==='next'){if(e.st!==s.st)continue;
+      if(s.stage==='clue'&&e.i===s.spy.turn&&e.i<s.ps.length){const c=s.ps[e.i];note(e.by===c?nm(c)+' ใบ้ด้วยปากแล้ว':'ข้าม '+nm(c));s.spy.turn++;spySkip()}
+      else if(s.stage==='draw')reveal('ข้ามรูปนี้');
+      else if(s.stage==='reveal')turn(s.draw.i+1)}
+    else if(e.k==='ballot'){if(s.stage==='clue'){note(nm(e.by)+' เปิดโหวต! ใครคือคนโกหก',true);stage('vote',6e4)}}
+    else if(e.k==='vote'){if(s.stage==='vote'&&e.by!==e.who&&act().includes(e.who)){s.spy.ballots.set(e.by,e.who);countVotes()}}
+    else if(e.k==='guess'){if(s.stage==='guess'&&e.by===s.spy.liar&&str(e.x,40)){if(e.x===s.spy.word)spyEnd(true,nm(e.by)+' เดาถูก พลิกชนะ!');else spyEnd(false,nm(e.by)+' เดาว่า “'+e.x+'” ผิด!')}}
   }
   return s}
 
@@ -280,29 +416,41 @@ const diff=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>
 async function post(o){const r=R;if(!r||r.bot||!r.key)return;const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},r.key,enc.encode(JSON.stringify({...o,s:sid,p:r.me}))));const b=new Uint8Array(12+ct.length);b.set(iv);b.set(ct,12);r.links.forEach(l=>l.send(b))}
 async function recv(r,b){let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},r.key,b.slice(12))))}catch{return}
   if(R!==r||!o||o.s===sid)return;if(str(o.p,20))r.seen.set(o.p,Date.now());
+  if(o.k==='ink'||o.k==='inkn'||o.k==='need')return ink(o);
   if(o.k==='ev')add([o.e],true);
   else if(o.k==='log'&&Array.isArray(o.es)){add(o.es);if(o.b){const d=diff(buckets(),o.b);if(d.length)reply(d);else{clearTimeout(r.rt);r.rt=0;r.want.clear()}}}
-  else if(o.k==='hb'&&o.b&&typeof o.b==='object'){const d=diff(buckets(),o.b);if(d.length)reply(d)}
+  else if(o.k==='hb'&&o.b&&typeof o.b==='object'){if(o.v>VER)r.old=true;const d=diff(buckets(),o.b);if(d.length)reply(d)}
   paintSoon()}
 function reply(d){const r=R;d.forEach(x=>r.want.add(+x));if(r.rt)return;r.rt=setTimeout(async()=>{r.rt=0;if(R!==r)return;const es=[...r.log.values()].filter(e=>r.want.has(bucketOf(e))).sort(order);r.want.clear();
   for(let i=0;i<es.length||i===0;i+=60)await post({k:'log',es:es.slice(i,i+60),...(i+60>=es.length?{b:buckets()}:{})})},60+Math.random()*500)}
-function add(es,live){let n=0;for(const e of es)if(valid(e)&&!R.log.has(e.id)&&R.log.size<6000){R.log.set(e.id,e);R.l=Math.max(R.l,e.l);n++;if(e.k==='start'&&live)deadline(e.id,Date.now()+e.dur)}
-  if(n){if(!R.bot)store.set('log:'+R.code,[...R.log.values()]);paintSoon()}}
+function add(es,live){let n=0;for(const e of es)if(valid(e)&&!R.log.has(e.id)&&R.log.size<6000){R.log.set(e.id,e);R.l=Math.max(R.l,e.l);n++}
+  if(n&&live)R.liveT=Date.now();
+  if(n){if(!R.bot)store.set('log2:'+R.code,[...R.log.values()]);paintSoon()}}
 function emit(k,x={},by=R.me){const e={id:rid(12),by,l:R.l+1,t:Date.now(),k,...x};add([e],true);post({k:'ev',e});return e}
 function deadline(id,v){if(v){R.dl[id]=v;store.set('dl:'+R.code,R.dl)}return R.dl[id]}
-const beat=()=>post({k:'hb',b:buckets()});
+const VER=2;/* ไพ่ในมือ: ล็อกด้วยกุญแจของเจ้าของ เพื่อนในวงและตัวกลางเปิดไม่ได้ */
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),EC={name:'ECDH',namedCurve:'P-256'};
+const shared=(priv,pub)=>crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function seal(pk,o){const k=await crypto.subtle.generateKey(EC,false,['deriveKey']),pub=await crypto.subtle.importKey('raw',un64(pk),EC,false,[]),iv=crypto.getRandomValues(new Uint8Array(12));
+  return[await crypto.subtle.exportKey('raw',k.publicKey),iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await shared(k.privateKey,pub),enc.encode(JSON.stringify(o)))].map(b64).join('.')}
+async function unseal(t){const[a,iv,ct]=t.split('.').map(un64);const pub=await crypto.subtle.importKey('raw',a,EC,false,[]);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await shared(R.priv,pub),ct)))}
+async function myKeys(code,bot){const old=!bot&&store.get('ek:'+code);if(old?.pk)try{return{pk:old.pk,priv:await crypto.subtle.importKey('jwk',old.jwk,EC,false,['deriveKey'])}}catch{}
+  const k=await crypto.subtle.generateKey(EC,true,['deriveKey']),pk=b64(await crypto.subtle.exportKey('raw',k.publicKey));if(!bot)store.set('ek:'+code,{pk,jwk:await crypto.subtle.exportKey('jwk',k.privateKey)});return{pk,priv:k.privateKey}}
+const beat=()=>post({k:'hb',v:VER,b:buckets()});
 
+let entering=false;
 async function enter(code,name,bot){
+  if(entering)return;entering=true;let K;try{K=await myKeys(code,bot)}catch{fail('เบราว์เซอร์นี้เก่าเกินไป ลองเปิดใน Safari หรือ Chrome');return}finally{entering=false}
   store.set('name',name);
   let me=!bot&&store.get('me:'+code);if(!me){me=rid(10);if(!bot)store.set('me:'+code,me)}
-  const r=R={code,bot,me,name,log:new Map,l:0,links:[],seen:new Map,want:new Set,rt:0,dl:(!bot&&store.get('dl:'+code))||{},packs:new Set(['talk','thing']),min:bot?3:5,t0:Date.now()};
-  const old=!bot&&store.get('log:'+code);if(Array.isArray(old))add(old);
+  const r=R={code,bot,me,name,...K,hand:null,sel:new Set,bots:{},opt:{fall:true,tong:true},log:new Map,l:0,links:[],seen:new Map,want:new Set,rt:0,dl:(!bot&&store.get('dl:'+code))||{},packs:new Set(['talk','thing']),min:{word:bot?3:5,spy:3,draw:80,slave:30},ink:{key:null,ops:[]},t0:Date.now()};
+  const old=!bot&&store.get('log2:'+code);if(Array.isArray(old))add(old);
   const was=reduce([...r.log.values()].sort(order)).players.get(me);
-  if(!was||was.left||was.name!==name)emit('join',{name});
-  $('home').hidden=true;$('room').hidden=false;feedKey='';paint();
+  if(!was||was.left||was.name!==name||was.pk!==r.pk)emit('join',{name,pk:r.pk});
+  $('home').hidden=true;$('room').hidden=false;feedKey=railKey=lobKey=panKey='';S=null;paint();
   if(bot){['มะนาว','ต้นกล้า','เจ๊หมวย'].forEach((n,i)=>emit('join',{name:n,bot:1},'bot'+i));return}
   try{if(location.hash.slice(1)!==code)history.replaceState(null,'','#'+code)}catch{location.hash=code}
-  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('kth-topic:'+code)));
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('kth2-topic:'+code)));
   r.key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode('kth-key:'+code)),'AES-GCM',false,['encrypt','decrypt']);
   if(R!==r)return;
   const topic='kth1/'+[...h.slice(0,14)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -328,57 +476,182 @@ function ghost(c,word,out){const d=el('div','g'+(out?' out':''));
   return d}
 const trio=[['#fff3df','กิน'],['#ffb7c8','?'],['#a9dcf5','555']];$('trio').append(...trio.map(t=>ghost(...t)));
 
-let pq=0,feedKey='',railKey='',dlgFor=null;
+let pq=0,feedKey='',railKey='',lobKey='',panKey='',dlgFor=null;
 const paintSoon=()=>{if(!pq){pq=1;setTimeout(()=>{pq=0;if(R)paint()},30)}};
 function paint(){
-  const F=$('feed'),stick=F.scrollHeight-F.scrollTop-F.clientHeight<120;const prev=S;S=reduce([...R.log.values()].sort(order));const me=R.me,on=S.phase==='playing';
+  const F=$('feed'),stick=F.scrollHeight-F.scrollTop-F.clientHeight<120;
+  const prev=S;S=reduce([...R.log.values()].sort(order));const me=R.me,on=S.phase==='playing',W=S.g==='word';
+  if(on&&!R.dl[S.key]){const now=Date.now();deadline(S.key,prev&&now-(R.liveT||0)<1500?now+S.stageDur:Math.min(Math.max(S.stageT+S.stageDur,now+5000),now+S.stageDur))}
   const here=[...S.players.values()].filter(p=>!p.left);
-  if(R.bot&&on&&(!prev||prev.startId!==S.startId))botTurn();
+  if(R.bot&&on&&W&&(!prev||prev.startId!==S.startId))botTurn();
+  if(on&&S.g==='slave'){openHand();if(R.bot)botCards()}
   /* หัว */
-  $('head').textContent=on?'รอบ '+S.round:S.round?'จบรอบ '+S.round:'รอเพื่อนเข้าวง';
+  const mineTurn=on&&S.g==='slave'&&S.stage==='turn'&&S.sl.cur===me;document.body.classList.toggle('myturn',mineTurn);document.body.classList.toggle('cards',on&&S.g==='slave');
+  $('head').textContent=on?(W?'รอบ '+S.round:mineTurn?'ตาเธอแล้ว!':gameName(S.g)):S.round?'จบรอบ '+S.round:'รอเพื่อนเข้าวง';
   const up=R.links.filter(l=>l.ready).length;
-  $('net').textContent=R.bot?'โหมดซ้อมกับบอท':up?'วง '+R.code+' · '+here.length+' คน':Date.now()-R.t0>12000?'ต่อเน็ตของวงไม่ได้ กำลังลองใหม่':'กำลังต่อเข้าวง…';
+  $('net').textContent=R.old?'มีเวอร์ชันใหม่ รีเฟรชหน้านี้ก่อนเล่น':R.bot?'โหมดซ้อมกับบอท':up?'วง '+R.code+' · '+here.length+' คน':Date.now()-R.t0>12000?'ต่อเน็ตของวงไม่ได้ กำลังลองใหม่':'กำลังต่อเข้าวง…';
   tick();
   /* ผี */
-  const show=on||S.phase==='over'?[...S.words.keys()].map(p=>S.players.get(p)).concat(here.filter(p=>!S.words.has(p.id))):here;
-  show.sort((a,b)=>(b.id===me)-(a.id===me));
+  const show=S.phase!=='lobby'?S.ps.map(p=>S.players.get(p)).concat(here.filter(p=>!S.ps.includes(p.id))):here.slice();
+  if(S.g==='slave'&&S.phase!=='lobby'){const i=show.findIndex(p=>p.id===me);if(i>0)show.unshift(...show.splice(i,S.ps.length-i))}/* เรียงตามลำดับที่นั่ง เริ่มจากเรา */
+  else show.sort((a,b)=>(b.id===me)-(a.id===me));
   const now=Date.now(),off=p=>!p.bot&&p.id!==me&&now-(R.seen.get(p.id)||0)>30000;
-  const rk=JSON.stringify(show.map(p=>[p.id,p.name,p.score,p.left,off(p),S.words.get(p.id),S.out.get(p.id),S.phase,on&&quiet(p.id)]));
-  if(rk!==railKey){railKey=rk;$('rail').replaceChildren(...show.map(p=>{const w=S.words.get(p.id),o=S.out.has(p.id);
-    const hid=on&&p.id===me&&!o;const g=ghost(COL[p.c%COL.length],w?(hid?'?':w):null,o);const b=el('button',g.className+(off(p)?' off':''));b.append(...g.childNodes);
-    b.append(el('span','nm',p.id===me?p.name+' (เธอ)':p.name));
-    b.append(el('span','sub',o&&on?'ตกรอบ':on&&w&&!hid&&quiet(p.id)?'เงียบผิดปกติ':off(p)?'หลุดไป':on&&!w?'รอรอบหน้า':p.score?'รอด '+p.score+' รอบ':'\u00a0'));
+  const mark=p=>{/* [คำบนยันต์, ตกรอบ, บรรทัดล่าง] */
+    if(S.phase==='lobby'||!S.ps.includes(p))return[null,false,on?'รอรอบหน้า':''];
+    if(S.gone.has(p))return[W?S.words.get(p):null,true,'ออกไปแล้ว'];
+    if(W){const o=S.out.has(p),hid=on&&p===me&&!o;return[hid?'?':S.words.get(p),o,o&&on?'ตกรอบ':on&&!hid&&quiet(p)?'เงียบผิดปกติ':'']}
+    if(S.g==='slave'){const y=S.sl,i=(on?y.done:S.ranks).indexOf(p);if(!on)return[i<0?null:titles(S.ranks.length)[i],false,''];if(y.fallen===p)return['คิงล่ม',true,''];if(i>=0)return[titles(S.ps.length)[i],false,'หมดมือแล้ว'];return[y.cnt.get(p)+' ใบ',false,S.stage==='turn'&&y.cur===p?'กำลังคิด…':y.passed.has(p)?'ผ่าน':y.top?.by===p?'ลงล่าสุด':'']}
+    if(S.g==='spy'){const y=S.spy;if(!on)return[p===y.liar?'โกหก':null,false,''];if(S.stage==='clue')return[S.ps[y.turn]===p?'ใบ้':null,false,S.ps.indexOf(p)<y.turn?'ใบ้แล้ว':''];if(S.stage==='vote')return[null,false,y.ballots.has(p)?'โหวตแล้ว':'กำลังคิด'];return[p===y.liar?'โกหก':null,false,'']}
+    const d=S.draw;if(!on)return[S.winners.includes(p)?'ชนะ':null,false,(d.pts.get(p)||0)+' แต้ม'];return[S.ps[d.i]===p?'วาด':d.ok.includes(p)?'ถูก!':null,false,(d.pts.get(p)||0)+' แต้ม']};
+  const rows=show.map(p=>[p,...mark(p.id),off(p)]);
+  const rk=JSON.stringify(rows.map(([p,...x])=>[p.id,p.name,p.score,...x]));
+  if(rk!==railKey){railKey=rk;$('rail').replaceChildren(...rows.map(([p,w,o,sub,gone])=>{
+    const g=ghost(COL[p.c%COL.length],w,o),b=el('button',g.className+(gone?' off':''));b.append(...g.childNodes,el('span','nm',p.id===me?p.name+' (เธอ)':p.name),el('span','sub',gone?'หลุดไป':sub||(p.score?'รวม '+p.score+' แต้ม':'\u00a0')));
     b.onclick=()=>open(p.id);return b}))}
   /* ล็อบบี้ */
-  $('lobby').hidden=on;
-  if(!on){const won=S.winners.includes(me);
-    $('lobT').textContent=S.round?(won?'เธอรอด!':S.words.has(me)&&S.out.has(me)?'คำของเธอคือ “'+S.words.get(me)+'”':'จบรอบ'):R.bot?'พร้อมซ้อมแล้ว':'ชวนเพื่อนเข้าวง';
-    $('lobP').textContent=S.round?(won&&S.words.has(me)?'คำของเธอคือ “'+S.words.get(me)+'” เล่นต่อได้เลย':'ใครในวงกดเริ่มรอบใหม่ก็ได้'):R.bot?'บอทสามตัวจะพยายามหลอกให้เธอพิมพ์คำของตัวเอง ตอบคุยไปตามปกติ':here.length<2?'ส่งลิงก์ให้เพื่อน เล่นได้ตั้งแต่ 2 คน สนุกสุด 4 ถึง 8 คน':'ครบคนแล้วใครกดเริ่มก็ได้';
+  $('lobby').hidden=on;const ng=S.next;
+  const lk=JSON.stringify([on,ng,here.length,S.round,S.phase,[...R.packs],R.min,R.opt,S.ranks]);
+  if(!on&&lk!==lobKey){const won=S.winners.includes(me),min=GAMES[ng][2];
+    $('lobT').textContent=!S.round?(R.bot?'พร้อมซ้อมแล้ว':'ชวนเพื่อนเข้าวง'):S.g==='slave'?(S.ranks.includes(me)?'เธอเป็น'+titles(S.ranks.length)[S.ranks.indexOf(me)]:'จบตา'):W?(won?'เธอรอด!':S.words.has(me)&&S.out.has(me)?'คำของเธอคือ “'+S.words.get(me)+'”':'จบรอบ'):won?'เธอชนะ!':'จบรอบ';
+    $('lobP').textContent=S.round?(W&&won&&S.words.has(me)?'คำของเธอคือ “'+S.words.get(me)+'” เล่นต่อได้เลย':'เล่นต่อ หรือเปลี่ยนเกมก็ได้'):R.bot?(ng==='word'?'บอทสามตัวจะพยายามหลอกให้เธอพิมพ์คำของตัวเอง ตอบคุยไปตามปกติ':'แข่งทิ้งไพ่กับบอทสามตัว'):here.length<2?'ส่งลิงก์ให้เพื่อน แล้วเลือกเกมรอได้เลย':'ครบคนแล้วใครกดเริ่มก็ได้';
     $('invite').hidden=!!R.bot||S.round>0;$('codeBig').textContent=R.code;
-    const url=location.href.split('#')[0]+'#'+R.code;$('aLine').href='https://line.me/R/share?text='+encodeURIComponent('มาเล่นคำต้องห้ามกัน รหัสวง '+R.code+'\n'+url);
-    $('packs').replaceChildren(...Object.keys(PACKS).map(k=>chip(PACKS[k][0],R.packs.has(k),()=>{if(R.packs.has(k)){if(R.packs.size>1)R.packs.delete(k)}else R.packs.add(k);paint()})));
-    $('mins').replaceChildren(...[3,5,10].map(m=>chip(m+' นาที',R.min===m,()=>{R.min=m;paint()})));
-    $('bStart').textContent=S.round?'เริ่มรอบใหม่':'แปะยันต์ เริ่มเลย';$('bStart').disabled=here.length<2}
-  /* ยืนยันการจับ */
-  const c=on&&S.words.has(me)?[...S.votes].find(([w,v])=>w!==me&&!v.has(me)&&!v.no?.has(me)):null;const C=$('claim');
-  const mineV=on&&S.votes.has(me)&&!S.out.has(me);C.hidden=!c&&!mineV;
-  if(c){const[w]=c,r=S.round;const row=el('div','row'),y=el('button','go','ใช่ ได้ยิน'),n=el('button','quiet','ไม่ได้พูด');y.onclick=()=>emit('catch',{who:w,r});n.onclick=()=>emit('catch',{who:w,r,no:1});row.append(y,n);C.replaceChildren(el('b','',S.players.get(w).name+' หลุดพูด “'+S.words.get(w)+'” ใช่ไหม'),row)}
-  else if(mineV)C.replaceChildren(el('b','','มีคนบอกว่าเธอหลุดปาก! รอเพื่อนอีกคนยืนยัน'));
+    const url=location.href.split('#')[0]+'#'+R.code;$('aLine').href='https://line.me/R/share?text='+encodeURIComponent('มาเล่นเกมแก๊งผีกัน รหัสวง '+R.code+'\n'+url);
+    $('games').replaceChildren(...MENU.map(k=>chip(GAMES[k][0],ng===k,()=>{if(S.next!==k)emit('pick',{g:k})})));
+    $('gameP').textContent=GAMES[ng][1];
+    $('packs').replaceChildren(...ng==='slave'?[['fall','คิงล่ม'],['tong','ตองทับเดี่ยว โฟร์ทับคู่']].map(([k,t])=>chip(t,R.opt[k],()=>{R.opt[k]=!R.opt[k];paint()})):Object.keys(PACKS).map(k=>chip(PACKS[k][0],R.packs.has(k),()=>{if(R.packs.has(k)){if(R.packs.size>1)R.packs.delete(k)}else R.packs.add(k);paint()})));
+    $('mins').replaceChildren(...(ng==='slave'?[20,30,60]:ng==='draw'?[60,80,120]:ng==='spy'?[2,3,5]:[3,5,10]).map(m=>chip(ng==='slave'?'ตาละ '+m+' วิ':ng==='draw'?'รูปละ '+m+' วิ':(ng==='spy'?'คุย ':'')+m+' นาที',R.min[ng]===m,()=>{R.min[ng]=m;paint()})));
+    $('bStart').textContent=here.length<min?'รอเพื่อน (ต้องมี '+min+' คนขึ้นไป)':S.round?'เริ่มรอบใหม่':ng==='word'?'แปะยันต์ เริ่มเลย':'แจกไพ่';$('bStart').disabled=here.length<min}
+  lobKey=lk;
+  panel(me,on);board(me,on);table(me,on);
   /* แชต */
+  const mute=on&&S.g==='draw'&&S.stage==='draw'&&S.ps[S.draw.i]===me;$('txt').disabled=mute;$('say').lastChild.disabled=mute;if(mute&&document.activeElement===$('txt'))$('txt').blur();
+  $('txt').placeholder=!on||!S.ps.includes(me)?'พิมพ์คุย…':W?'พิมพ์คุย… ระวังหลุดปาก':mute?'เธอกำลังวาด ห้ามบอกใบ้':S.stage==='draw'?'พิมพ์คำที่ทาย':S.g==='spy'&&S.stage==='clue'&&S.ps[S.spy.turn]===me?'พิมพ์คำใบ้ของเธอ':'พิมพ์คุย…';
   const fk=S.feed.length+':'+R.log.size+[...S.players.values()].map(p=>p.name);
   if(fk!==feedKey){feedKey=fk;
-    F.replaceChildren(...S.feed.slice(-150).map(f=>{if(!f.by)return el('div','n'+(f.big?' big':''),f.x);const m=el('div','m'+(f.by===me?' me':'')+(f.hit?' hit':''));if(f.by!==me)m.append(el('i','',S.players.get(f.by).name));m.append(el('span','',f.x));return m}));
+    F.replaceChildren(...S.feed.slice(-150).map(f=>{if(!f.by)return el('div','n'+(f.big?' big':''),f.x);const m=el('div','m'+(f.by===me?' me':'')+(f.hit?' hit':'')+(f.clue?' clue':''));if(f.by!==me||f.clue)m.append(el('i','',(f.by===me?'เธอ':S.players.get(f.by).name)+(f.clue?' ใบ้ว่า':'')));m.append(el('span','',f.x));return m}));
     if(S.feed.at(-1)?.by===me)F.scrollTop=F.scrollHeight}
   if(stick)F.scrollTop=F.scrollHeight;
   if(dlgFor&&dlg.open){const k=S.round+S.phase+S.out.has(dlgFor);if(k!==dlg.dataset.k)dlg.close()}
-  if(R.name&&S.players.get(me)?.left&&!R.bot)emit('join',{name:R.name});
+  if(R.name&&S.players.get(me)?.left&&!R.bot)emit('join',{name:R.name,pk:R.pk});
 }
+/* แผงกลางจอ: ยืนยันการจับ / คำลับและโหวต / คำที่ต้องวาด */
+function panel(me,on){
+  const C=$('claim'),n=[],r=S.round,nm=p=>S.players.get(p).name,inn=S.ps.includes(me)&&!S.gone.has(me),st=S.st;
+  const bt=(t,c,f)=>{const b=el('button',c,t);b.onclick=f;return b},row=(...x)=>{const d=el('div','row');d.append(...x);return d},chips=x=>{const d=el('div','chips');d.append(...x);return d};
+  let k='';const go=(key,f)=>{k=S.key+key;if(k!==panKey)f()};
+  if(!on||S.g==='slave');
+  else if(S.g==='word'){if(!S.words.has(me));else{
+    const c=[...S.votes].find(([w,v])=>w!==me&&!v.has(me)&&!v.no?.has(me));
+    if(c){const w=c[0];go('c'+w+c[1].size,()=>n.push(el('b','',nm(w)+' หลุดพูด “'+S.words.get(w)+'” ใช่ไหม'),row(bt('ใช่ ได้ยิน','go',()=>emit('catch',{who:w,r})),bt('ไม่ได้พูด','quiet',()=>emit('catch',{who:w,r,no:1})))))}
+    else if(S.votes.has(me)&&!S.out.has(me))go('m',()=>n.push(el('b','','มีคนบอกว่าเธอหลุดปาก! รอเพื่อนอีกคนยืนยัน')))}}
+  else if(S.g==='spy'){const y=S.spy,liar=me===y.liar,cur=S.ps[y.turn];
+    const secret=()=>inn?[el('h2','',liar?'เธอคือคนโกหก!':'คำลับ: '+y.word),el('p','','หมวด'+y.cat+(liar?' ฟังเพื่อนใบ้ แล้วทำเนียนให้รอด':' มีคนหนึ่งไม่รู้คำนี้'))]:[el('p','','รอบนี้ดูไปก่อน รอบหน้าได้เล่นด้วย')];
+    if(S.stage==='clue')go('t'+y.turn+inn,()=>{n.push(...secret());if(!inn)return;if(cur)n.push(el('b','',cur===me?'ตาเธอใบ้แล้ว พิมพ์ในแชต หรือพูดออกเสียง':'ตอนนี้ตาของ '+nm(cur)));
+      const b=[];if(cur)b.push(bt(cur===me?'พูดแล้ว ถัดไป':'ข้ามคนนี้',cur===me?'go':'quiet',()=>emit('next',{r,st,i:y.turn})));b.push(bt('เริ่มโหวต',cur?'quiet':'go',()=>emit('ballot',{r})));n.push(row(...b))});
+    else if(S.stage==='vote')go('v'+JSON.stringify([...y.ballots])+S.gone.size+inn,()=>{if(inn)n.push(...secret());const a=S.ps.filter(p=>!S.gone.has(p));n.push(el('b','','ใครคือคนโกหก? โหวตแล้ว '+y.ballots.size+'/'+a.length));
+      if(inn)n.push(chips(a.filter(p=>p!==me).map(p=>chip(nm(p),y.ballots.get(me)===p,()=>emit('vote',{r,who:p})))))});
+    else go('g',()=>{if(liar)n.push(el('h2','','โดนจับได้! เดาคำลับให้ถูก แล้วพลิกชนะ'),chips([...SPY[y.cat]].sort((a,b)=>a.localeCompare(b,'th')).map(w=>chip(w,false,()=>emit('guess',{r,x:w})))));else n.push(el('b','',nm(y.liar)+' กำลังเดาคำลับ ลุ้นกัน!'))})}
+  else{const d=S.draw,who=S.ps[d.i],mine=who===me;
+    if(S.stage==='draw')go('d'+inn+d.ok.includes(me),()=>n.push(row(el('h2','',mine?'วาด: '+d.word:d.ok.includes(me)?'ทายถูกแล้ว! คำคือ '+d.word:nm(who)+' กำลังวาดอะไร?'),...(inn?[Object.assign(bt('ข้าม','quiet fit',()=>emit('next',{r,st})))]:[]))));
+    else go('r',()=>n.push(row(el('h2','','คำคือ “'+d.word+'”'),...(inn?[bt(d.i+1<S.ps.length?'รูปต่อไป':'ดูผล','go fit',()=>emit('next',{r,st}))]:[]))))}
+  C.hidden=!k;if(k!==panKey){panKey=k;C.replaceChildren(...n);C.scrollTop=0}
+}
+/* ---------- โต๊ะสลาฟ ---------- */
+const SV=['<path d="M12 2a4.6 4.6 0 00-4 7 4.7 4.7 0 10 3 7.6L9.500 22h5L13 16.600A4.700 4.700 0 1016 9a4.600 4.600 0 00-4-7z"/>','<path d="M12 1l8 11-8 11-8-11z"/>','<path d="M12 22C4 15 2 11.500 2 8a5 5 0 0110-1.500A5 5 0 0122 8c0 3.500-2 7-10 14z"/>','<path d="M12 1C5 8 2 11 2 14.500A4.600 4.600 0 0010.700 17L9 22.500h6L13.300 17A4.600 4.600 0 0022 14.500C22 11 19 8 12 1z"/>'];
+const card=(c,t='div')=>{const e=el(t,'cd'+((c&3)===1||(c&3)===2?' r':''));if(t==='button')e.type='button';e.innerHTML='<span>'+RANK[c>>2]+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+SV[c&3]+'</svg>';e.setAttribute('aria-label',cardName(c));return e};
+async function openHand(){const r=R,y=S.sl,me=r.me,id=S.startId,k=id+y.gave.size+!!y.swapped;if(r.handKey===k||!S.ps.includes(me))return;r.handKey=k;
+  if(r.handId!==id){r.handId=id;r.hand=null;r.sel.clear()}
+  try{const h=await unseal(y.hands[me]);let c=h.h,got=h.got||[],lost=h.lost||[];
+    for(const w of y.swaps){const g=y.gave.get(w.from)||w;if(w.from===me&&(y.swapped||y.gave.has(me))){const b=(await unseal(g.b)).c;c=c.filter(x=>!b.includes(x))}if(w.to===me&&y.swapped){got=(await unseal(g.a)).c;c=c.concat(got)}}
+    if(R===r&&r.handKey===k){r.hand={id,c:c.sort((a,b)=>a-b),got,lost};paintSoon()}}
+  catch{if(R===r&&r.handKey===k){r.hand={id,c:[],bad:true};paintSoon()}}}
+const inHand=()=>R.hand&&R.hand.id===S.startId?R.hand.c.filter(x=>!S.sl.played.has(x)):[];
+const mustOpen=()=>!S.sl.opened&&S.sl.fc!=null&&S.sl.cur===S.sl.first?S.sl.fc:null;
+/* ชุดไพ่ทั้งหมดที่ลงได้ตอนนี้ จากไพ่ในมือที่ให้มา */
+function legal(h){const y=S.sl,m=mustOpen(),o=[];for(let k=0;k<13;k++){const g=h.filter(c=>c>>2===k);for(let b=1;b<1<<g.length;b++){const c=g.filter((_,i)=>b>>i&1);if(beats(c,y.top?.c,y.tong)&&(m==null||c.includes(m)))o.push(c)}}return o}
+let tabKey='';
+function table(me,on){const D=$('table'),show=on&&S.g==='slave';D.hidden=!show;if(!show){tabKey='';return}
+  const y=S.sl,h=inHand(),nm=p=>p===me?'เธอ':S.players.get(p).name,mine=S.stage==='turn'&&y.cur===me&&h.length>0,sw=S.stage==='swap'?y.swaps.find(w=>w.from===me&&!y.gave.has(me)):null;
+  for(const c of R.sel)if(!h.includes(c))R.sel.delete(c);
+  const sel=[...R.sel],k=JSON.stringify([S.key,h,sel,y.gave.size,R.hand?.bad,R.hand?.id,[...S.players.values()].map(p=>p.name),y.done.length,S.ps.includes(me)&&!S.gone.has(me)]);if(k===tabKey)return;tabKey=k;
+  const pile=el('div','pile'),row=el('div','row'),btn=(t,c,f,dis)=>{const b=el('button',c,t);b.disabled=!!dis;b.onclick=f;return b},n=[pile],st=S.st,r=S.round;
+  const inn=S.ps.includes(me)&&!S.gone.has(me);
+  if(S.stage==='swap'){pile.append(el('p','',sw?'เลือกไพ่ '+sw.n+' ใบคืนให้'+nm(sw.to):y.swaps.some(w=>w.to===me)?'เธอส่ง '+(R.hand?.lost||[]).map(cardName).join(' กับ ')+' ให้'+nm(y.swaps.find(w=>w.to===me).from)+' แล้ว รอไพ่คืน':'รอคิงกับสลาฟแลกไพ่กัน'))}
+  else{if(y.top){const t=el('div','cards');t.append(...y.top.c.map(c=>card(c)));pile.append(t)}
+    const m=mustOpen();pile.append(el('p','',(y.top?nm(y.top.by)+' ลงล่าสุด':'โต๊ะว่าง')+(y.cur===me?(y.top?' ลงทับหรือผ่าน':m!=null?' เปิดด้วยชุดที่มี '+cardName(m):' เธอเปิดอะไรก็ได้'):' ตาของ '+nm(y.cur))))}
+  if(!inn)n.push(el('p','','ตานี้ดูไปก่อน ตาหน้าได้เล่นด้วย'));
+  else if(R.hand?.bad)n.push(el('p','','เปิดไพ่ไม่ได้ เพราะเครื่องนี้ไม่มีกุญแจเดิมของเธอ ตาหน้าจะกลับมาปกติ'));
+  else if(y.fallen===me)n.push(el('p','','คิงล่ม! รอเพื่อนเล่นจนจบ แล้วตาหน้าแก้มือ'));
+  else if(!R.hand||R.hand.id!==S.startId)n.push(el('p','','กำลังเปิดไพ่…'));
+  else if(!h.length)n.push(el('p','','หมดมือแล้ว รอลุ้นเพื่อนที่เหลือ'));
+  else{const L=mine?legal(h):[],can=new Set(L.flat()),H=el('div','hand');H.setAttribute('role','group');H.setAttribute('aria-label','ไพ่ในมือ');
+    H.append(...h.map(c=>{const b=card(c,'button');if(mine&&!can.has(c))b.classList.add('no');if(R.hand.got?.includes(c)&&(S.stage==='swap'||y.played.size<1))b.classList.add('new');b.setAttribute('aria-pressed',R.sel.has(c));
+      b.onclick=()=>{if(R.sel.has(c))R.sel.delete(c);else{if(!sw)for(const x of R.sel)if(x>>2!==c>>2)R.sel.delete(x);R.sel.add(c)}paint()};return b}));n.push(H);
+    if(sw)row.append(btn('ให้ไพ่ '+sel.length+'/'+sw.n,'go',async()=>{if(R.sel.size!==sw.n||R.giving)return;R.giving=true;const c=[...R.sel],p=S.players.get(sw.to);try{const a=p.pk?await seal(p.pk,{c}):'bot',b=await seal(R.pk,{c});if(R.bot)R.def[me]=c;if(S.st===st&&S.round===r)emit('give',{r,st,a,b})}finally{R.giving=false;R.sel.clear();paintSoon()}},sel.length!==sw.n));
+    else{const ok=mine&&L.some(x=>x.length===sel.length&&x.every(c=>R.sel.has(c)));
+      if(mine&&y.top)row.append(btn(L.length?'ผ่าน':'ไม่มีไพ่ลง ผ่าน',L.length?'quiet':'go',()=>emit('pass',{r,st})));
+      if(!mine||!y.top||L.length)row.append(btn(!mine?(S.stage==='swap'?'รอแลกไพ่':'รอตาของเธอ'):sel.length?'ลง '+sel.length+' ใบ':'เลือกไพ่ที่จะลง','go',()=>{emit('play',{r,st,c:sel});R.sel.clear()},!ok))}
+    n.push(row)}
+  const top=D.scrollTop;D.replaceChildren(...n);D.scrollTop=top}
+/* แจกไพ่: เครื่องของคนกดเริ่มเป็นคนสับ แล้วล็อกไพ่แยกให้แต่ละคน */
+function deck(){const a=[...Array(52).keys()];for(let i=51;i>0;i--){const m=i+1,lim=Math.floor(2**32/m)*m;let x;do x=crypto.getRandomValues(new Uint32Array(1))[0];while(x>=lim);const j=x%m;[a[i],a[j]]=[a[j],a[i]]}return a}
+async function dealCards(ps){const d=deck(),H={},got={},lost={},n=ps.length,use=n===2?26:52;ps.forEach(p=>H[p]=[]);const off=Math.floor(Math.random()*n);for(let i=0;i<use;i++)H[ps[(i+off)%n]].push(d[i]);ps.forEach(p=>H[p].sort((a,b)=>a-b));
+  const rk=S.ranks,same=rk.length===n&&ps.every(p=>rk.includes(p)),sw=[],fc=Math.min(...d.slice(0,use));let first=ps.find(p=>H[p].includes(fc));
+  const lock=(p,o)=>{const q=S.players.get(p);return q.pk?seal(q.pk,o):'bot'};R.def={};
+  if(same){first=rk[n-1];for(const[a,b,k]of swapPlan(n)){const K=rk[a],V=rk[b],c=H[V].splice(-k);H[K]=H[K].concat(c).sort((x,y)=>x-y);got[K]=c;lost[V]=c;const back=H[K].slice(0,k);if(R.bot)R.def[K]=back;sw.push({from:K,to:V,n:k,a:await lock(V,{c:back}),b:await lock(K,{c:back})})}}
+  const hands={},cnt={};for(const p of ps){cnt[p]=H[p].length;hands[p]=await lock(p,{h:H[p],got:got[p],lost:lost[p]});if(S.players.get(p).bot)R.bots[p]=H[p]}
+  return{ps,hands,cnt,first,fc:same?null:fc,swaps:sw,fall:R.opt.fall,tong:R.opt.tong}}
+function botCards(){const r=R,y=S.sl,k=S.key;
+  if(y.swapped&&r.swapDone!==S.startId){r.swapDone=S.startId;for(const w of y.swaps){const c=r.def[w.from];if(r.bots[w.from])r.bots[w.from]=r.bots[w.from].filter(x=>!c.includes(x));if(r.bots[w.to])r.bots[w.to]=r.bots[w.to].concat(c)}}
+  const gv=S.stage==='swap'?y.swaps.find(w=>r.bots[w.from]&&S.players.get(w.from).bot&&!y.gave.has(w.from))?.from:null,who=gv||(S.stage==='turn'&&S.players.get(y.cur).bot?y.cur:null);
+  if(!who||r.botKey===k+who)return;r.botKey=k+who;
+  setTimeout(()=>{if(R!==r||S.key!==k||S.phase!=='playing')return;const o={r:S.round,st:S.st};if(gv)return emit('give',{...o,auto:1},who);
+    const h=r.bots[who].filter(c=>!y.played.has(c)),size=c=>h.filter(x=>x>>2===c[0]>>2).length,L=legal(h).sort((a,b)=>(size(a)-a.length)-(size(b)-b.length)||Math.max(...a)-Math.max(...b));
+    if(y.top&&(!L.length||(Math.max(...L[0])>43&&h.length>6&&Math.random()<.5)))return emit('pass',o,who);
+    const c=y.top?L[0]:L.sort((a,b)=>(a[0]>>2)-(b[0]>>2)||b.length-a.length)[0];emit('play',{...o,c},who)},700+Math.random()*900)}
+/* ---------- กระดานวาด: ส่งเส้นแยกจากบันทึกเกม คนวาดเป็นต้นฉบับ ---------- */
+const INK=['#2b0d10','#d5331f','#f08a24','#ffd94d','#2f9e5b','#2f7fd6','#8d5bd1','#8a5a3b','#ffffff'],PEN=[7,18,46];
+const cv=$('cv'),cx=cv.getContext('2d'),CW=1000,CH=780;let tool={c:0,w:0},stroke=null,inkRaf=0;
+const amDrawer=()=>S&&S.phase==='playing'&&S.g==='draw'&&S.stage==='draw'&&S.ps[S.draw.i]===R.me;
+const okOp=o=>o&&(o.u===1||o.x===1||(Number.isInteger(o.s)&&INK[o.c]&&PEN[o.w]&&Array.isArray(o.p)&&o.p.length<=600&&o.p.every(Number.isFinite)));
+function board(me,on){
+  const d=on&&S.g==='draw',key=d?S.startId+':'+S.draw.i:null,mine=amDrawer();
+  document.body.classList.toggle('drawing',!!d);$('pad').hidden=!d;$('tools').hidden=!mine;cv.classList.toggle('mine',!!mine);
+  if(R.ink.key!==key){stroke=null;R.ink={key,ops:[]};const o=store.get('ink:'+R.code);if(key&&S.ps[S.draw.i]===me&&o?.key===key&&Array.isArray(o.ops))R.ink.ops=o.ops.filter(okOp);tool={c:0,w:0};if(mine)drawTools()}
+  if(d)sizePad()}
+function sizePad(){const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||innerHeight,w=Math.round(Math.min($('pad').clientWidth-28,h*.42*CW/CH)),H=Math.round(w*CH/CW),q=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*q)){cv.style.width=w+'px';cv.style.height=H+'px';cv.width=Math.round(w*q);cv.height=Math.round(H*q)}inkDraw()}
+function inkDraw(){if(!inkRaf)inkRaf=requestAnimationFrame(()=>{inkRaf=0;if(!R)return;let L=[];
+  for(const o of R.ink.ops){if(!o)break;if(o.x)L=[];else if(o.u)L.pop();else{const t=L.at(-1);if(t&&t.s===o.s)t.p.push(...o.p);else L.push({s:o.s,c:o.c,w:o.w,p:[...o.p]})}}
+  if(stroke&&stroke.buf.length){const t=L.at(-1);if(t&&t.s===stroke.s)t.p.push(...stroke.buf);else L.push({...stroke,p:stroke.buf})}
+  const k=cv.width/CW;cx.setTransform(k,0,0,k,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,CW,CH);cx.lineCap=cx.lineJoin='round';
+  for(const{c,w,p}of L){cx.strokeStyle=INK[c];cx.lineWidth=PEN[w];cx.beginPath();cx.moveTo(p[0],p[1]);if(p.length<4)cx.lineTo(p[0]+.1,p[1]);for(let i=2;i<p.length;i+=2)cx.lineTo(p[i],p[i+1]);cx.stroke()}})}
+function op(o){const I=R.ink;I.ops.push(o);post({k:'ink',key:I.key,n:I.ops.length-1,ops:[o]});inkDraw()}
+const keepInk=()=>store.set('ink:'+R.code,R.ink);
+const flush=()=>{if(stroke&&stroke.buf.length){const{s,c,w,buf}=stroke;stroke.buf=[];op({s,c,w,p:buf})}};
+function ink(o){const I=R.ink;if(!S||!I.key||o.key!==I.key)return;const who=S.ps[S.draw.i];
+  if(o.k==='need'){if(who!==R.me||!Number.isInteger(o.from)||o.from<0)return;I.from=Math.min(I.from??1e9,o.from);if(!I.t)I.t=setTimeout(async()=>{I.t=0;const f=I.from;I.from=null;for(let i=f;i<I.ops.length&&R?.ink===I;i+=25)await post({k:'ink',key:I.key,n:i,ops:I.ops.slice(i,i+25)})},150);return}
+  if(o.p!==who||who===R.me||!Number.isInteger(o.n)||o.n<0||o.n>9000)return;
+  if(o.k==='ink'&&Array.isArray(o.ops)){o.ops.forEach((x,i)=>{if(okOp(x))I.ops[o.n+i]??=x});I.max=Math.max(I.max||0,o.n+o.ops.length);inkDraw()}else I.max=Math.max(I.max||0,o.n);
+  let h=0;while(I.ops[h])h++;if(h<I.max&&!I.ask)I.ask=setTimeout(()=>{I.ask=0;let h=0;while(I.ops[h])h++;if(R?.ink===I&&h<I.max)post({k:'need',key:I.key,from:h})},250+Math.random()*250)}
+const at=e=>{const b=cv.getBoundingClientRect(),f=(v,m)=>Math.round(Math.max(0,Math.min(m,v)));return[f((e.clientX-b.left-2)/(b.width-4)*CW,CW),f((e.clientY-b.top-2)/(b.height-4)*CH,CH)]};
+cv.onpointerdown=e=>{if(!amDrawer()||stroke||e.button>0)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}stroke={s:Date.now(),id:e.pointerId,...tool,buf:at(e)};inkDraw()};
+cv.onpointermove=e=>{if(!stroke||e.pointerId!==stroke.id)return;if(!amDrawer()){stroke=null;return}const l=e.getCoalescedEvents?.();for(const x of l?.length?l:[e]){const[a,b]=at(x),B=stroke.buf,n=B.length;if(!n||Math.hypot(B[n-2]-a,B[n-1]-b)>3)B.push(a,b)}if(stroke.buf.length>300)flush();inkDraw()};
+cv.onpointerup=cv.onpointercancel=e=>{if(!stroke||e.pointerId!==stroke.id)return;if(amDrawer()){flush();stroke=null;keepInk()}else stroke=null;inkDraw()};
+setInterval(()=>{if(R&&stroke&&amDrawer())flush()},140);
+setInterval(()=>{if(R&&amDrawer()&&R.ink.key)post({k:'inkn',key:R.ink.key,n:R.ink.ops.length})},2000);
+function drawTools(){const svg=(d,l,f)=>{const b=el('button');b.type='button';b.setAttribute('aria-label',l);b.innerHTML='<svg viewBox="0 0 24 24">'+d+'</svg>';b.onclick=f;return b};
+  const names=['ดำ','แดง','ส้ม','เหลือง','เขียว','ฟ้า','ม่วง','น้ำตาล','ยางลบ'];
+  const cs=[0,1,3,4,5].map(c=>{const b=chip('',tool.c===c,()=>{tool.c=c;if(tool.w===2)tool.w=0;drawTools()}),i=el('i');i.style.background=INK[c];b.append(i);b.setAttribute('aria-label',names[c]);return b});
+  const er=svg('<path d="M4 15l9-10 7 6-8 9H8z M9 10l7 6"/>','ยางลบ',()=>{tool={c:8,w:2};drawTools()});er.setAttribute('aria-pressed',tool.c===8);
+  const sz=svg(tool.w===1?'<path d="M4 12h16" stroke-width="8"/>':'<path d="M4 12h16" stroke-width="3"/>','ขนาดเส้น',()=>{tool.w=tool.w?0:1;if(tool.c===8)tool.c=0;drawTools()});
+  $('tools').replaceChildren(...cs,sz,er,svg('<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10H9"/>','ย้อนกลับ',()=>{if(amDrawer()){op({u:1});keepInk()}}),svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>','ล้างกระดาน',()=>{if(amDrawer()){op({x:1});keepInk()}}))}
 const chip=(t,p,f)=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',p);b.onclick=f;return b};
 const quiet=p=>{if(S.out.has(p)||!S.words.has(p))return false;return Date.now()-Math.max(S.last.get(p)||0,S.startT||0)>60000};
-function tick(){if(!S||!R)return;const C=$('clock');if(S.phase!=='playing'){C.textContent='';return}
-  const d=deadline(S.startId)||deadline(S.startId,Math.min(Math.max(S.startT+S.dur,Date.now()+5000),Date.now()+S.dur));
+function tick(){if(!S||!R)return;const C=$('clock'),d=R.dl[S.key];if(S.phase!=='playing'||!d){C.textContent='';return}
   const s=Math.max(0,Math.ceil((d-Date.now())/1000));C.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(s<=0&&R.timed!==S.startId){R.timed=S.startId;const r=R,n=S.round;setTimeout(()=>{if(R===r&&S.phase==='playing'&&S.round===n)emit('time',{r:n})},Math.random()*900)}}
+  if(s<=1&&S.g==='slave'&&S.stage==='turn'&&S.sl.cur===R.me&&!S.sl.top&&R.autoKey!==S.key){const o=legal(inHand()).filter(c=>c.length===1)[0];if(o){R.autoKey=S.key;emit('play',{r:S.round,st:S.st,c:o});return}}
+  if(s<=0&&R.timed!==S.key){R.timed=S.key;const r=R,k=S.key;setTimeout(()=>{if(R===r&&S.phase==='playing'&&S.key===k)emit('time',{r:S.round,st:S.st})},Math.random()*900)}}
 const dlg=$('dlg');
 function show(k,...n){dlgFor=k;$('dlgIn').replaceChildren(...n);if(!dlg.open)dlg.showModal()}
 const btn=(t,c,f)=>{const b=el('button',c,t);b.onclick=f;return b};
@@ -388,16 +661,23 @@ function open(p){const q=S.players.get(p);if(!q)return;const on=S.phase==='playi
   if(w&&on&&mine&&!o)n.push(el('div','big','?'),el('p','','เพื่อนเห็นคำนี้กันหมดแล้ว สังเกตว่าเขาพยายามถามเรื่องอะไร'));
   else if(w){n.push(el('div','big',w));if(on&&!o&&WORDS[w])n.push(el('p','','ลองหลอกว่า: “'+WORDS[w].hint+'”'));
     if(on&&!o&&!mine&&!R.bot&&S.words.has(R.me))n.push(btn('จับได้! เมื่อกี้พูดออกเสียง','go',()=>{emit('catch',{who:p,r:S.round});dlg.close()}),el('p','','เพื่อนอีกคนต้องกดยืนยันด้วย ถึงจะตกรอบ'))}
-  else n.push(el('p','',on?'เข้ามากลางรอบ รอบหน้าได้เล่นด้วย':'รอดมาแล้ว '+q.score+' รอบ'));
+  else n.push(el('p','',on&&!S.ps.includes(p)?'เข้ามากลางรอบ รอบหน้าได้เล่นด้วย':'สะสมได้ '+q.score+' แต้ม'));
   if(!mine&&!q.bot&&!q.left&&Date.now()-(R.seen.get(p)||0)>30000)n.push(btn('เอาออกจากวง (หลุดไปแล้ว)','quiet',()=>{emit('leave',{who:p});dlg.close()}));
   n.push(btn('ปิด','quiet',()=>dlg.close()));show(p,...n)}
 $('bMenu').onclick=()=>{const n=[el('h2','',R.bot?'ซ้อมกับบอท':'วง '+R.code)];
   if(!R.bot){const a=el('a','line','ส่งเข้ากลุ่ม LINE');a.href=$('aLine').href||'#';a.target='_blank';a.rel='noopener';n.push(a)}
   if(S.phase==='playing')n.push(btn('จบรอบนี้เลย ไม่นับแต้ม','quiet',()=>{emit('stop',{r:S.round});dlg.close()}));
   n.push(btn('ออกจากวง','quiet',exit),btn('กลับไปเล่น','go',()=>dlg.close()));show(null,...n)};
-$('bStart').onclick=()=>{if(S.phase==='playing')return;const ps=[...S.players.values()].filter(p=>!p.left).map(p=>p.id);if(ps.length<2)return;
-  const all=[...R.packs].flatMap(k=>PACKS[k][2]),fresh=all.filter(w=>!S.used.includes(w));const ws=shuffle(fresh.length>=ps.length?fresh:all);if(R.said)R.said.clear();
-  emit('start',{r:S.round+1,dur:R.min*6e4,words:Object.fromEntries(ps.map((p,i)=>[p,ws[i%ws.length]]))});$('txt').focus({preventScroll:true})};
+$('bStart').onclick=async()=>{if(S.phase==='playing'||R.dealing)return;const g=S.next;let ps=shuffle([...S.players.values()].filter(p=>!p.left).map(p=>p.id));if(ps.length<GAMES[g][2])return;
+  const deal=(all,n)=>{const f=all.filter(w=>!S.used.includes(w));const a=shuffle(f.length>=n?f:all);return Array.from({length:n},(_,i)=>a[i%a.length])};
+  const o={g,r:S.round+1,dur:g==='draw'||g==='slave'?R.min[g]*1e3:R.min[g]*6e4};if(R.said)R.said.clear();
+  if(g==='word'){const ws=deal([...R.packs].flatMap(k=>PACKS[k][2]),ps.length);o.words=Object.fromEntries(ps.map((p,i)=>[p,ws[i]]))}
+  else if(g==='slave'){/* ผู้เล่นชุดเดิมนั่งที่เดิม */
+    if(S.g==='slave'&&S.ps.length===ps.length&&ps.every(p=>S.ps.includes(p)))ps=[...S.ps];
+    if(ps.length>8){ps=ps.slice(0,8)}const r=R;r.dealing=true;try{Object.assign(o,await dealCards(ps))}finally{r.dealing=false}if(R!==r||S.phase==='playing'||S.round+1!==o.r)return}
+  else if(g==='spy'){const[word]=deal(Object.values(SPY).flat(),1);Object.assign(o,{ps,liar:pick(ps),word,cat:Object.keys(SPY).find(c=>SPY[c].includes(word))})}
+  else Object.assign(o,{ps,ws:deal(DRAW,ps.length)});
+  emit('start',o);if(g==='word')$('txt').focus({preventScroll:true})};
 $('say').onsubmit=e=>{e.preventDefault();const x=$('txt').value.trim();if(!x)return;$('txt').value='';emit('msg',{x});if(R.bot&&S.phase==='playing')botTurn()};
 $('bCopy').onclick=async()=>{const u=location.href.split('#')[0]+'#'+R.code;try{await navigator.clipboard.writeText(u);$('bCopy').textContent='คัดลอกแล้ว';setTimeout(()=>$('bCopy').textContent='คัดลอกลิงก์',1800)}catch{const i=el('input');i.type='text';i.value=u;i.readOnly=true;show(null,el('h2','','กดค้างเพื่อคัดลอกลิงก์'),i,btn('ปิด','quiet',()=>dlg.close()))}};
 
@@ -415,7 +695,7 @@ home();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.bot){R.links.forEach(l=>{if(!l.ready||Date.now()-l.seen>20000)l.kick()});beat()}});
 setInterval(()=>{if(R){tick();if(Date.now()%5000<1000)paintSoon()}},1000);
 setInterval(()=>{if(R&&!R.bot&&!document.hidden)beat()},9000);
-const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px'}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
-if(window.__TEST)window.__g={hit,WORDS,PACKS,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
+const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px';document.body.classList.toggle('kb',vv.height<520);if(R&&!$('pad').hidden)sizePad()}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+if(window.__TEST)window.__g={inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
 }
 </script></body></html>
