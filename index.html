@@ -92,6 +92,7 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 .cd[aria-pressed=true]{transform:translateY(-8px);background:var(--paper);border-width:2.5px}
 .myturn #head{background:var(--paper);color:var(--deep);border-radius:8px;padding:2px 10px;width:max-content;max-width:100%}
 .kb.cards #table{display:none}.cards #feed{min-height:44px}.cards #rail .g{flex-basis:70px}.cards #rail{padding-bottom:6px}
+#lobby:not([hidden])~#feed{flex:1 1 34px;min-height:34px}
 #pad{flex:none;padding:8px 14px 6px;border-bottom:1px solid var(--line);background:#f1e3d2}
 #cv{display:block;margin:auto;background:#fff;border-radius:10px;border:2px solid var(--ink)}
 #cv.mine{touch-action:none;cursor:crosshair}
@@ -258,19 +259,23 @@ const titles=n=>n<2?['คิง']:n===2?['คิง','สลาฟ']:n===3?['ค
 const swapPlan=n=>n>3?[[0,n-1,2],[1,n-2,1]]:[[0,n-1,1]];
 /* spy กับ draw ยังไม่เปิดให้เลือก รอทดสอบ */
 const MENU=['word','slave'];
-const GAMES={slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน เล่นได้ 2-8 คน',2],word:['คำต้องห้าม','หลอกเพื่อนให้พูดคำบนหน้าผากตัวเอง แตะผีเพื่อนเพื่อดูไอเดียหลอก',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
+const GAMES={slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน เล่นได้ 2-8 คน',2],word:['คำต้องห้าม','หลอกเพื่อนให้พูดคำบนหน้าผากตัวเอง',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
 const gameName=g=>GAMES[g][0].replace('\u200b','');
 
 /* ตรวจคำ: รวมรูปสระอำ/แ ที่พิมพ์คนละแบบ ตัดช่องว่างและตัวลากยาว */
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33').replace(/เเ/g,'แ').replace(/[\s\u200B-\u200D\uFEFF.,!?'"()\-_~*ๆ]/g,'').replace(/([^\d])\1{2,}/gu,'$1');
-const hit=(word,text)=>{
-  let t=norm(text);const w=norm(word);if(!w)return false;
+const hits=(word,text)=>{
+  let t=norm(text),k=0;const w=norm(word);if(!w)return 0;
   for(const x of WORDS[word]?.ex||[])t=t.split(norm(x)).join('|');
-  for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+1)){const n=t[i+w.length]||'';if(!/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(n))return true}
-  return false};
+  for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+1)){const n=t[i+w.length]||'';if(!/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(n))k++}
+  return k};
+const hit=(w,t)=>hits(w,t)>0;
+/* คำที่ตัวแปลงเสียงมักเขียนเป็นแบบอื่น */
+const SOUND={'555':['ห้าห้าห้า','ฮ่าฮ่า','ฮาฮา']};
+const heardCount=(w,t)=>hits(w,t)+(SOUND[w]||[]).reduce((n,x)=>n+hits(x,t),0);
 
 /* ---------- สถานะเกม คำนวณจากบันทึกเหตุการณ์ชุดเดียวกันทุกเครื่อง ---------- */
-const KINDS={join:1,leave:1,pick:1,start:1,msg:1,catch:1,next:1,ballot:1,vote:1,guess:1,play:1,pass:1,give:1,time:1,stop:1};
+const KINDS={join:1,leave:1,pick:1,start:1,msg:1,catch:1,next:1,ballot:1,vote:1,guess:1,play:1,pass:1,give:1,heard:1,mic:1,time:1,stop:1};
 const str=(s,n)=>typeof s==='string'&&s.length>0&&s.length<=n;
 const goodStart=e=>{if(!(e.dur>=1e4&&e.dur<=36e5))return false;
   if(e.g==='word')return !!e.words&&typeof e.words==='object'&&Object.values(e.words).every(w=>str(w,40));
@@ -333,6 +338,7 @@ function reduce(evs){
       else if(G==='slave'){const y=s.sl;y.passed.delete(w);if(s.stage!=='swap'){if(s.ps.filter(slIn).length<2)slEnd();else if(y.cur===w)slNext(w)}}
       else if(G==='spy'){if(w===s.spy.liar)close([],'คนโกหกหนีออกจากวงไปแล้ว! รอบนี้ไม่นับแต้ม');else if(s.stage==='clue')spySkip();else if(s.stage==='vote')countVotes()}
       else if(s.stage==='draw'){if(w===drawer())reveal('คนวาดออกไปแล้ว');else allGot()}}
+    else if(e.k==='mic')P.mic=!!e.on;
     else if(e.k==='pick'){if(!on&&s.next!==e.g){s.next=e.g;note(nm(e.by)+' เลือกเกม '+gameName(e.g))}}
     else if(e.k==='start'){if(on||e.r!==s.round+1)continue;
       const ps=(e.g==='word'?Object.keys(e.words):e.ps).filter(p=>s.players.has(p));if(ps.length<GAMES[e.g][2]||(e.g!=='word'&&ps.length!==e.ps.length))continue;
@@ -370,11 +376,14 @@ function reduce(evs){
         if(!y.cnt.get(e.by)){y.done.push(e.by);note(nm(e.by)+' หมดมือเป็นคนที่ '+y.done.length+'!',true);
           if(y.done.length===1&&y.king&&y.king!==e.by&&slIn(y.king)){y.fallen=y.king;note('คิงล่ม! '+nm(y.king)+' ตกเป็นสลาฟทันที',true)}}
         slNext(e.by)}}
+    else if(e.k==='heard'){/* เครื่องของเจ้าตัวได้ยินคำ นับเป็นหนึ่งเสียง ต้องมีเพื่อนยืนยันอีกหนึ่ง */
+      if(G!=='word'||!s.words.has(e.by)||s.out.has(e.by))continue;let v=s.votes.get(e.by);if(!v)s.votes.set(e.by,v=new Set);if(v.has('mic'))continue;v.add('mic');
+      if(v.size>1){note(nm(e.by)+' หลุดพูด “'+s.words.get(e.by)+'” ตกรอบ!',true);drop(e.by,'caught')}}
     else if(e.k==='catch'){if(G!=='word'||e.by===e.who||!s.words.has(e.who)||s.out.has(e.who))continue;
       let v=s.votes.get(e.who);if(!v)s.votes.set(e.who,v=new Set);if(e.no){if(!v.has(e.by))v.no=(v.no||new Set).add(e.by)}else v.add(e.by);
-      const voters=s.words.size-1,need=Math.min(2,voters);
+      const voters=s.words.size-1,mic=v.has('mic'),need=mic?2:Math.min(2,voters);
       if(v.size>=need){note(nm(e.who)+' โดนจับได้ว่าพูด “'+s.words.get(e.who)+'” ตกรอบ!',true);drop(e.who,'caught')}
-      else if(v.no&&v.no.size>voters-need){s.votes.delete(e.who);note('ไม่มีใครยืนยัน '+nm(e.who)+' รอดไป')}}
+      else if(v.no&&(mic||v.no.size>voters-need)){s.votes.delete(e.who);note('ไม่มีใครยืนยัน '+nm(e.who)+' รอดไป')}}
     else if(e.k==='next'){if(e.st!==s.st)continue;
       if(s.stage==='clue'&&e.i===s.spy.turn&&e.i<s.ps.length){const c=s.ps[e.i];note(e.by===c?nm(c)+' ใบ้ด้วยปากแล้ว':'ข้าม '+nm(c));s.spy.turn++;spySkip()}
       else if(s.stage==='draw')reveal('ข้ามรูปนี้');
@@ -428,7 +437,7 @@ function add(es,live){let n=0;for(const e of es)if(valid(e)&&!R.log.has(e.id)&&R
   if(n){if(!R.bot)store.set('log2:'+R.code,[...R.log.values()]);paintSoon()}}
 function emit(k,x={},by=R.me){const e={id:rid(12),by,l:R.l+1,t:Date.now(),k,...x};add([e],true);post({k:'ev',e});return e}
 function deadline(id,v){if(v){R.dl[id]=v;store.set('dl:'+R.code,R.dl)}return R.dl[id]}
-const VER=2;/* ไพ่ในมือ: ล็อกด้วยกุญแจของเจ้าของ เพื่อนในวงและตัวกลางเปิดไม่ได้ */
+const VER=3;/* ไพ่ในมือ: ล็อกด้วยกุญแจของเจ้าของ เพื่อนในวงและตัวกลางเปิดไม่ได้ */
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),EC={name:'ECDH',namedCurve:'P-256'};
 const shared=(priv,pub)=>crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 async function seal(pk,o){const k=await crypto.subtle.generateKey(EC,false,['deriveKey']),pub=await crypto.subtle.importKey('raw',un64(pk),EC,false,[]),iv=crypto.getRandomValues(new Uint8Array(12));
@@ -456,8 +465,37 @@ async function enter(code,name,bot){
   const topic='kth1/'+[...h.slice(0,14)].map(x=>x.toString(16).padStart(2,'0')).join('');
   r.links=BROKERS.map(u=>new Link(u,topic,b=>recv(r,b),up=>{if(R===r){if(up)beat();paintSoon()}}));
 }
-function exit(){const r=R;if(!r)return;if(!r.bot)emit('leave');clearTimeout(botT);setTimeout(()=>r.links.forEach(l=>l.close()),400);
+function exit(){const r=R;if(!r)return;if(mic.on)micOff();if(!r.bot)emit('leave');clearTimeout(botT);setTimeout(()=>r.links.forEach(l=>l.close()),400);
   R=null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}$('room').hidden=true;$('home').hidden=false;dlg.close();home()}
+
+/* ---------- ฟังเสียง: แต่ละเครื่องฟังหาคำของเจ้าของเครื่อง ----------
+   iOS 27 มีบั๊กที่เปิดฟังรอบสองแล้วเงียบไปเฉย ๆ (WebKit 321436) จึงเปิดยาวครั้งเดียว ไม่สั่งหยุดเองระหว่างเล่น
+   และขึ้นว่า "ฟังอยู่" ต่อเมื่อได้ข้อความกลับมาจริง */
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,inLine=/\bLine\//i.test(navigator.userAgent);
+const mic={on:false,ok:false,rec:null,texts:[],seen:[],key:'',at:0,err:'',ends:0};
+function micScan(){if(!R||!S)return;const live=S.phase==='playing'&&S.g==='word'&&S.words.has(R.me)&&!S.out.has(R.me),w=live?S.words.get(R.me):null;
+  const count=()=>mic.texts.map(t=>heardCount(w,t));
+  if(mic.key!==S.startId+live){mic.key=S.startId+live;mic.seen=live?count():[];return}
+  if(!live)return;let fresh=false;count().forEach((n,i)=>{if(n>(mic.seen[i]||0)){mic.seen[i]=n;fresh=true}});
+  if(fresh&&Date.now()-mic.at>3500&&!S.votes.get(R.me)?.has('mic')){mic.at=Date.now();emit('heard',{r:S.round})}}
+function micStart(){const rec=mic.rec=new SR;rec.lang='th-TH';rec.continuous=true;rec.interimResults=true;mic.texts=[];mic.seen=[];mic.t0=Date.now();
+  rec.onresult=e=>{if(mic.rec!==rec)return;for(let i=e.resultIndex||0;i<e.results.length;i++){let t=e.results[i][0].transcript.trim();const h=t.length/2;/* Safari บางรุ่นส่งข้อความซ้ำสองเท่า */if(Number.isInteger(h)&&h>3&&t.slice(0,h)===t.slice(h)&&mic.texts[i]===t.slice(0,h))t=t.slice(0,h);mic.texts[i]=t}
+    mic.ends=0;if(!mic.ok){mic.ok=true;emit('mic',{on:1});micSay()}micScan()};
+  rec.onerror=e=>{if(mic.rec!==rec)return;if(e.error==='not-allowed')micOff('ยังไม่ได้อนุญาตให้ใช้ไมค์');else if(e.error==='service-not-allowed')micOff(inLine?'แอป LINE ไม่เปิดให้เว็บใช้บริการฟังเสียง':'เครื่องนี้ปิดการฟังเสียงอยู่ ลองเปิดการป้อนตามคำบอก (Dictation) ในการตั้งค่า iPhone');else if(e.error==='audio-capture')micOff('ใช้ไมค์ไม่ได้ อาจมีสายโทรอยู่');else if(e.error==='language-not-supported')micOff('เครื่องนี้ฟังภาษาไทยไม่ได้')};
+  rec.onend=()=>{if(mic.rec!==rec||!mic.on)return;if(document.hidden){mic.dead=true;return}if(++mic.ends>4)return micOff('ไมค์หยุดทำงาน');setTimeout(()=>{if(mic.rec===rec&&mic.on)try{micStart()}catch{micOff('ไมค์หยุดทำงาน')}},400)};
+  rec.start()}
+function micOn(){mic.err='';mic.ends=0;mic.ok=false;mic.on=true;try{micStart()}catch{return micOff('เปิดไมค์ไม่ได้')}paint();micSay();setTimeout(()=>{if(mic.on&&!mic.ok&&dlgFor==='mic')micSay(true)},9000)}
+function micOff(err){const was=mic.ok,rec=mic.rec;mic.on=mic.ok=false;mic.rec=null;mic.err=err||'';try{rec?.abort()}catch{}if(R&&was)emit('mic',{on:0});if(err)micSay();if(R)paint()}
+const outLink=()=>{const a=el('a','line','เปิดวงนี้ใน Safari หรือ Chrome');a.href=location.href.split(/[?#]/)[0]+'?openExternalBrowser=1#'+(R?.code||'');return a};
+/* หน้าต่างเดียว บอกสถานะไมค์ตามจริง */
+function micSay(late){const ok=btn('ปิดหน้าต่างนี้','go',()=>dlg.close());
+  if(mic.err||!SR){show('mic',el('h2','','ฟังเสียงไม่ได้'),el('p','',mic.err||(inLine?'หน้าเว็บในแอป LINE ใช้การฟังเสียงไม่ได้':'เบราว์เซอร์นี้ไม่มีการฟังเสียง')),el('p','','ยังเล่นแบบพูดได้เหมือนเดิม โดยแตะผีเพื่อนแล้วกดจับ'),...(inLine?[outLink()]:[]),ok);return}
+  if(!mic.on)return;
+  if(mic.ok){if(dlgFor==='mic'&&dlg.open)show('mic',el('h2','','ได้ยินแล้ว พร้อมเล่น'),el('p','','เปิดหน้าเกมค้างไว้ ถ้าสลับไปแอปอื่นไมค์อาจหยุด'),ok);return}
+  show('mic',el('h2','',late?'ยังไม่ได้ยินเสียงเลย':'ลองพูดอะไรก็ได้'),el('p','',late?'ถ้าพูดแล้วยังเงียบ ให้ปิดแอปเบราว์เซอร์แล้วเปิดวงนี้ใหม่ iPhone บางรุ่นเปิดฟังได้แค่ครั้งเดียวต่อการเปิดแอป ระหว่างนี้ใช้ปุ่มจับแทนได้':'ถ้าเครื่องถามเรื่องไมค์ให้กดอนุญาต พอได้ยินเสียงแล้วจะขึ้นบอกตรงนี้'),btn('ปิดไมค์','quiet',()=>{micOff();dlg.close()}),ok)}
+function micDialog(){if(mic.on){micOff();return}mic.err='';if(!SR)return micSay();
+  const b=btn('เข้าใจแล้ว เปิดไมค์','go',micOn);
+  show('mic',el('h2','','ให้เครื่องนี้ฟังเสียงเธอ'),el('p','','พอได้ยินคำของเธอ เกมจะถามเพื่อนให้ยืนยันหนึ่งคน เพราะไมค์อาจได้ยินเสียงคนอื่นหรือฟังผิด'),el('p','','เสียงจะถูกส่งไปให้บริการแปลงเสียงของเบราว์เซอร์ เช่น Apple หรือ Google รวมถึงเสียงคนรอบตัว และฟังต่อจนกว่าเธอจะปิด เกมไม่เก็บเสียง และไม่ส่งสิ่งที่พูดให้เพื่อน'),...(inLine?[el('p','','ในแอป LINE อาจฟังไม่ได้ ถ้าไม่ขึ้นให้เปิดใน Safari'),outLink()]:[]),b,btn('ไม่เปิด','quiet',()=>dlg.close()))}
 
 /* ---------- บอทซ้อม ---------- */
 let botT;
@@ -489,7 +527,7 @@ function paint(){
   const mineTurn=on&&S.g==='slave'&&S.stage==='turn'&&S.sl.cur===me;document.body.classList.toggle('myturn',mineTurn);document.body.classList.toggle('cards',on&&S.g==='slave');
   $('head').textContent=on?(W?'รอบ '+S.round:mineTurn?'ตาเธอแล้ว!':gameName(S.g)):S.round?'จบรอบ '+S.round:'รอเพื่อนเข้าวง';
   const up=R.links.filter(l=>l.ready).length;
-  $('net').textContent=R.old?'มีเวอร์ชันใหม่ รีเฟรชหน้านี้ก่อนเล่น':R.bot?'โหมดซ้อมกับบอท':up?'วง '+R.code+' · '+here.length+' คน':Date.now()-R.t0>12000?'ต่อเน็ตของวงไม่ได้ กำลังลองใหม่':'กำลังต่อเข้าวง…';
+  $('net').textContent=R.old?'มีเวอร์ชันใหม่ รีเฟรชหน้านี้ก่อนเล่น':R.bot?'โหมดซ้อมกับบอท':up?'วง '+R.code+' · '+here.length+' คน'+(mic.on?mic.ok?' · ไมค์ฟังอยู่':' · ไมค์ยังไม่ได้ยิน':''):Date.now()-R.t0>12000?'ต่อเน็ตของวงไม่ได้ กำลังลองใหม่':'กำลังต่อเข้าวง…';
   tick();
   /* ผี */
   const show=S.phase!=='lobby'?S.ps.map(p=>S.players.get(p)).concat(here.filter(p=>!S.ps.includes(p.id))):here.slice();
@@ -499,7 +537,7 @@ function paint(){
   const mark=p=>{/* [คำบนยันต์, ตกรอบ, บรรทัดล่าง] */
     if(S.phase==='lobby'||!S.ps.includes(p))return[null,false,on?'รอรอบหน้า':''];
     if(S.gone.has(p))return[W?S.words.get(p):null,true,'ออกไปแล้ว'];
-    if(W){const o=S.out.has(p),hid=on&&p===me&&!o;return[hid?'?':S.words.get(p),o,o&&on?'ตกรอบ':on&&!hid&&quiet(p)?'เงียบผิดปกติ':'']}
+    if(W){const o=S.out.has(p),hid=on&&p===me&&!o;return[hid?'?':S.words.get(p),o,o&&on?'ตกรอบ':on&&S.players.get(p).mic?'ฟังเสียงอยู่':on&&!hid&&quiet(p)?'เงียบผิดปกติ':'']}
     if(S.g==='slave'){const y=S.sl,i=(on?y.done:S.ranks).indexOf(p);if(!on)return[i<0?null:titles(S.ranks.length)[i],false,''];if(y.fallen===p)return['คิงล่ม',true,''];if(i>=0)return[titles(S.ps.length)[i],false,'หมดมือแล้ว'];return[y.cnt.get(p)+' ใบ',false,S.stage==='turn'&&y.cur===p?'กำลังคิด…':y.passed.has(p)?'ผ่าน':y.top?.by===p?'ลงล่าสุด':'']}
     if(S.g==='spy'){const y=S.spy;if(!on)return[p===y.liar?'โกหก':null,false,''];if(S.stage==='clue')return[S.ps[y.turn]===p?'ใบ้':null,false,S.ps.indexOf(p)<y.turn?'ใบ้แล้ว':''];if(S.stage==='vote')return[null,false,y.ballots.has(p)?'โหวตแล้ว':'กำลังคิด'];return[p===y.liar?'โกหก':null,false,'']}
     const d=S.draw;if(!on)return[S.winners.includes(p)?'ชนะ':null,false,(d.pts.get(p)||0)+' แต้ม'];return[S.ps[d.i]===p?'วาด':d.ok.includes(p)?'ถูก!':null,false,(d.pts.get(p)||0)+' แต้ม']};
@@ -510,7 +548,7 @@ function paint(){
     b.onclick=()=>open(p.id);return b}))}
   /* ล็อบบี้ */
   $('lobby').hidden=on;const ng=S.next;
-  const lk=JSON.stringify([on,ng,here.length,S.round,S.phase,[...R.packs],R.min,R.opt,S.ranks]);
+  const lk=JSON.stringify([on,ng,here.length,S.round,S.phase,[...R.packs],R.min,R.opt,S.ranks,mic.on,mic.ok]);
   if(!on&&lk!==lobKey){const won=S.winners.includes(me),min=GAMES[ng][2];
     $('lobT').textContent=!S.round?(R.bot?'พร้อมซ้อมแล้ว':'ชวนเพื่อนเข้าวง'):S.g==='slave'?(S.ranks.includes(me)?'เธอเป็น'+titles(S.ranks.length)[S.ranks.indexOf(me)]:'จบตา'):W?(won?'เธอรอด!':S.words.has(me)&&S.out.has(me)?'คำของเธอคือ “'+S.words.get(me)+'”':'จบรอบ'):won?'เธอชนะ!':'จบรอบ';
     $('lobP').textContent=S.round?(W&&won&&S.words.has(me)?'คำของเธอคือ “'+S.words.get(me)+'” เล่นต่อได้เลย':'เล่นต่อ หรือเปลี่ยนเกมก็ได้'):R.bot?(ng==='word'?'บอทสามตัวจะพยายามหลอกให้เธอพิมพ์คำของตัวเอง ตอบคุยไปตามปกติ':'แข่งทิ้งไพ่กับบอทสามตัว'):here.length<2?'ส่งลิงก์ให้เพื่อน แล้วเลือกเกมรอได้เลย':'ครบคนแล้วใครกดเริ่มก็ได้';
@@ -518,11 +556,11 @@ function paint(){
     const url=location.href.split('#')[0]+'#'+R.code;$('aLine').href='https://line.me/R/share?text='+encodeURIComponent('มาเล่นเกมแก๊งผีกัน รหัสวง '+R.code+'\n'+url);
     $('games').replaceChildren(...MENU.map(k=>chip(GAMES[k][0],ng===k,()=>{if(S.next!==k)emit('pick',{g:k})})));
     $('gameP').textContent=GAMES[ng][1];
-    $('packs').replaceChildren(...ng==='slave'?[['fall','คิงล่ม'],['tong','ตองทับเดี่ยว โฟร์ทับคู่']].map(([k,t])=>chip(t,R.opt[k],()=>{R.opt[k]=!R.opt[k];paint()})):Object.keys(PACKS).map(k=>chip(PACKS[k][0],R.packs.has(k),()=>{if(R.packs.has(k)){if(R.packs.size>1)R.packs.delete(k)}else R.packs.add(k);paint()})));
+    $('packs').replaceChildren(...ng==='slave'?[['fall','คิงล่ม'],['tong','ตองทับเดี่ยว โฟร์ทับคู่']].map(([k,t])=>chip(t,R.opt[k],()=>{R.opt[k]=!R.opt[k];paint()})):Object.keys(PACKS).map(k=>chip(PACKS[k][0],R.packs.has(k),()=>{if(R.packs.has(k)){if(R.packs.size>1)R.packs.delete(k)}else R.packs.add(k);paint()})).concat(R.bot?[]:[chip(mic.on?'ไมค์เปิดอยู่':'ฟังเสียงพูด',mic.on,micDialog)]));
     $('mins').replaceChildren(...(ng==='slave'?[20,30,60]:ng==='draw'?[60,80,120]:ng==='spy'?[2,3,5]:[3,5,10]).map(m=>chip(ng==='slave'?'ตาละ '+m+' วิ':ng==='draw'?'รูปละ '+m+' วิ':(ng==='spy'?'คุย ':'')+m+' นาที',R.min[ng]===m,()=>{R.min[ng]=m;paint()})));
     $('bStart').textContent=here.length<min?'รอเพื่อน (ต้องมี '+min+' คนขึ้นไป)':S.round?'เริ่มรอบใหม่':ng==='word'?'แปะยันต์ เริ่มเลย':'แจกไพ่';$('bStart').disabled=here.length<min}
   lobKey=lk;
-  panel(me,on);board(me,on);table(me,on);
+  panel(me,on);board(me,on);table(me,on);if(mic.on)micScan();
   /* แชต */
   const mute=on&&S.g==='draw'&&S.stage==='draw'&&S.ps[S.draw.i]===me;$('txt').disabled=mute;$('say').lastChild.disabled=mute;if(mute&&document.activeElement===$('txt'))$('txt').blur();
   $('txt').placeholder=!on||!S.ps.includes(me)?'พิมพ์คุย…':W?'พิมพ์คุย… ระวังหลุดปาก':mute?'เธอกำลังวาด ห้ามบอกใบ้':S.stage==='draw'?'พิมพ์คำที่ทาย':S.g==='spy'&&S.stage==='clue'&&S.ps[S.spy.turn]===me?'พิมพ์คำใบ้ของเธอ':'พิมพ์คุย…';
@@ -531,7 +569,7 @@ function paint(){
     F.replaceChildren(...S.feed.slice(-150).map(f=>{if(!f.by)return el('div','n'+(f.big?' big':''),f.x);const m=el('div','m'+(f.by===me?' me':'')+(f.hit?' hit':'')+(f.clue?' clue':''));if(f.by!==me||f.clue)m.append(el('i','',(f.by===me?'เธอ':S.players.get(f.by).name)+(f.clue?' ใบ้ว่า':'')));m.append(el('span','',f.x));return m}));
     if(S.feed.at(-1)?.by===me)F.scrollTop=F.scrollHeight}
   if(stick)F.scrollTop=F.scrollHeight;
-  if(dlgFor&&dlg.open){const k=S.round+S.phase+S.out.has(dlgFor);if(k!==dlg.dataset.k)dlg.close()}
+  if(dlgFor&&dlgFor!=='mic'&&dlg.open){const k=S.round+S.phase+S.out.has(dlgFor);if(k!==dlg.dataset.k)dlg.close()}
   if(R.name&&S.players.get(me)?.left&&!R.bot)emit('join',{name:R.name,pk:R.pk});
 }
 /* แผงกลางจอ: ยืนยันการจับ / คำลับและโหวต / คำที่ต้องวาด */
@@ -542,8 +580,8 @@ function panel(me,on){
   if(!on||S.g==='slave');
   else if(S.g==='word'){if(!S.words.has(me));else{
     const c=[...S.votes].find(([w,v])=>w!==me&&!v.has(me)&&!v.no?.has(me));
-    if(c){const w=c[0];go('c'+w+c[1].size,()=>n.push(el('b','',nm(w)+' หลุดพูด “'+S.words.get(w)+'” ใช่ไหม'),row(bt('ใช่ ได้ยิน','go',()=>emit('catch',{who:w,r})),bt('ไม่ได้พูด','quiet',()=>emit('catch',{who:w,r,no:1})))))}
-    else if(S.votes.has(me)&&!S.out.has(me))go('m',()=>n.push(el('b','','มีคนบอกว่าเธอหลุดปาก! รอเพื่อนอีกคนยืนยัน')))}}
+    if(c){const w=c[0];go('c'+w+c[1].size,()=>n.push(el('b','',(c[1].has('mic')?'เครื่องของ '+nm(w)+' ได้ยิน “'+S.words.get(w)+'” เจ้าตัวพูดเองใช่ไหม':nm(w)+' หลุดพูด “'+S.words.get(w)+'” ใช่ไหม')),row(bt('ใช่ ได้ยิน','go',()=>emit('catch',{who:w,r})),bt('ไม่ได้พูด','quiet',()=>emit('catch',{who:w,r,no:1})))))}
+    else if(S.votes.has(me)&&!S.out.has(me))go('m'+S.votes.get(me).has('mic'),()=>n.push(el('b','',S.votes.get(me).has('mic')?'เครื่องนี้ได้ยินคำของเธอ! รอเพื่อนยืนยัน':'มีคนบอกว่าเธอหลุดปาก! รอเพื่อนอีกคนยืนยัน')))}}
   else if(S.g==='spy'){const y=S.spy,liar=me===y.liar,cur=S.ps[y.turn];
     const secret=()=>inn?[el('h2','',liar?'เธอคือคนโกหก!':'คำลับ: '+y.word),el('p','','หมวด'+y.cat+(liar?' ฟังเพื่อนใบ้ แล้วทำเนียนให้รอด':' มีคนหนึ่งไม่รู้คำนี้'))]:[el('p','','รอบนี้ดูไปก่อน รอบหน้าได้เล่นด้วย')];
     if(S.stage==='clue')go('t'+y.turn+inn,()=>{n.push(...secret());if(!inn)return;if(cur)n.push(el('b','',cur===me?'ตาเธอใบ้แล้ว พิมพ์ในแชต หรือพูดออกเสียง':'ตอนนี้ตาของ '+nm(cur)));
@@ -666,6 +704,7 @@ function open(p){const q=S.players.get(p);if(!q)return;const on=S.phase==='playi
   n.push(btn('ปิด','quiet',()=>dlg.close()));show(p,...n)}
 $('bMenu').onclick=()=>{const n=[el('h2','',R.bot?'ซ้อมกับบอท':'วง '+R.code)];
   if(!R.bot){const a=el('a','line','ส่งเข้ากลุ่ม LINE');a.href=$('aLine').href||'#';a.target='_blank';a.rel='noopener';n.push(a)}
+  if(!R.bot&&(S.g==='word'||mic.on))n.push(btn(mic.on?'ปิดไมค์':'ให้เครื่องนี้ฟังเสียงพูด','quiet',()=>{if(mic.on){micOff();dlg.close()}else micDialog()}));
   if(S.phase==='playing')n.push(btn('จบรอบนี้เลย ไม่นับแต้ม','quiet',()=>{emit('stop',{r:S.round});dlg.close()}));
   n.push(btn('ออกจากวง','quiet',exit),btn('กลับไปเล่น','go',()=>dlg.close()));show(null,...n)};
 $('bStart').onclick=async()=>{if(S.phase==='playing'||R.dealing)return;const g=S.next;let ps=shuffle([...S.players.values()].filter(p=>!p.left).map(p=>p.id));if(ps.length<GAMES[g][2])return;
@@ -677,7 +716,7 @@ $('bStart').onclick=async()=>{if(S.phase==='playing'||R.dealing)return;const g=S
     if(ps.length>8){ps=ps.slice(0,8)}const r=R;r.dealing=true;try{Object.assign(o,await dealCards(ps))}finally{r.dealing=false}if(R!==r||S.phase==='playing'||S.round+1!==o.r)return}
   else if(g==='spy'){const[word]=deal(Object.values(SPY).flat(),1);Object.assign(o,{ps,liar:pick(ps),word,cat:Object.keys(SPY).find(c=>SPY[c].includes(word))})}
   else Object.assign(o,{ps,ws:deal(DRAW,ps.length)});
-  emit('start',o);if(g==='word')$('txt').focus({preventScroll:true})};
+  emit('start',o);if(g==='word'&&!mic.on)$('txt').focus({preventScroll:true})};
 $('say').onsubmit=e=>{e.preventDefault();const x=$('txt').value.trim();if(!x)return;$('txt').value='';emit('msg',{x});if(R.bot&&S.phase==='playing')botTurn()};
 $('bCopy').onclick=async()=>{const u=location.href.split('#')[0]+'#'+R.code;try{await navigator.clipboard.writeText(u);$('bCopy').textContent='คัดลอกแล้ว';setTimeout(()=>$('bCopy').textContent='คัดลอกลิงก์',1800)}catch{const i=el('input');i.type='text';i.value=u;i.readOnly=true;show(null,el('h2','','กดค้างเพื่อคัดลอกลิงก์'),i,btn('ปิด','quiet',()=>dlg.close()))}};
 
@@ -692,10 +731,10 @@ $('bBot').onclick=()=>{const n=need();if(n)enter('BOT',n,true)};
 addEventListener('hashchange',()=>{const c=cleanCode(location.hash.slice(1));if(R&&c&&c!==R.code)location.reload();else if(!R)home()});
 home();
 /* เปิดกลับมาหลังสลับไป LINE: ต่อใหม่ทันที */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.bot){R.links.forEach(l=>{if(!l.ready||Date.now()-l.seen>20000)l.kick()});beat()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.bot){if(mic.on&&mic.dead){mic.dead=false;try{micStart()}catch{micOff('ไมค์หยุดทำงาน')}}R.links.forEach(l=>{if(!l.ready||Date.now()-l.seen>20000)l.kick()});beat()}});
 setInterval(()=>{if(R){tick();if(Date.now()%5000<1000)paintSoon()}},1000);
 setInterval(()=>{if(R&&!R.bot&&!document.hidden)beat()},9000);
 const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px';document.body.classList.toggle('kb',vv.height<520);if(R&&!$('pad').hidden)sizePad()}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
-if(window.__TEST)window.__g={inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
+if(window.__TEST)window.__g={mic,inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
 }
 </script></body></html>
