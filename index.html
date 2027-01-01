@@ -25,7 +25,7 @@ h1,h2,p{margin:0}
 /* ghosts */
 .g{position:relative;width:100%;max-width:112px;padding:0;background:none;min-height:0;border-radius:12px;color:inherit;display:block;text-align:center;font-weight:400}
 .g svg{display:block;width:100%;overflow:visible}
-.slip{position:absolute;left:50%;top:13%;width:82%;aspect-ratio:1.75;transform:translateX(-50%) rotate(-3deg);background:var(--paper);border:2px solid var(--deep);outline:2px solid var(--paper);display:grid;place-items:center;font:700 16px/1.15 Mali,Mitr,sans-serif;color:var(--deep);white-space:nowrap;overflow:hidden}
+.slip{position:absolute;left:50%;top:13%;width:82%;aspect-ratio:1.75;transform:translateX(-50%) rotate(-3deg);background:var(--paper);border:2px solid var(--deep);outline:2px solid var(--paper);display:grid;place-items:center;font:700 16px/1.15 Mali,Mitr,sans-serif;font-size:min(16px,calc(76cqw/(var(--n,4)*.8)));color:var(--deep);white-space:nowrap;text-align:center;overflow:hidden}.slip.two{white-space:normal;overflow-wrap:anywhere;line-height:1.1}
 .out .slip{top:40%;transform:translateX(-50%) rotate(13deg);background:#e9dfc9}
 .out svg{opacity:.55}
 .nm{display:block;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -51,11 +51,13 @@ header>div{flex:1}
 #net{font-size:13px;line-height:1.3}
 #clock{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
 header button{min-height:44px;padding:6px 12px;background:var(--deep);color:#fff}
-#rail{color:#fff;display:flex;gap:10px;overflow-x:auto;padding:6px 14px 12px;scroll-snap-type:x proximity;flex:none}
-#rail .g{flex:0 0 84px;scroll-snap-align:start}
+#rail{color:#fff;display:flex;gap:10px;overflow-x:auto;padding:6px 14px 12px;scroll-snap-type:x proximity;scroll-padding:0 14px;scrollbar-width:none;flex:none}#rail::-webkit-scrollbar{display:none}
+#rail .g{container-type:inline-size;flex:0 0 84px;scroll-snap-align:start}
+#rail:not(:has(.g:nth-child(5))) .g{flex-basis:clamp(60px,calc((100vw - 58px)/4),84px)}
 #rail .off .nm{opacity:.6}
 .sheet{flex:1;min-height:0;background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
-#lobby{padding:16px;display:grid;gap:12px;border-bottom:1px solid var(--line);overflow-y:auto;flex:0 1 auto}
+#lobby{padding:0 0 12px;display:flex;flex-direction:column;border-bottom:1px solid var(--line);min-height:0;flex:0 1 auto}#lobby[hidden]{display:none}
+#lobIn{padding:16px 16px 12px;display:grid;grid-auto-rows:max-content;gap:12px;overflow-y:auto;min-height:0;-webkit-mask-image:linear-gradient(#000 calc(100% - 12px),#0000);mask-image:linear-gradient(#000 calc(100% - 12px),#0000)}#lobby #bStart{flex:none;margin:0 16px}
 #lobby h2{font-size:22px;line-height:1.25;font-weight:600}
 #lobby p{font-size:15px}
 .code{font:700 30px/1.2 Mali,sans-serif;letter-spacing:.08em;background:var(--paper);border:2px solid var(--deep);color:var(--deep);border-radius:8px;text-align:center;padding:8px}
@@ -79,7 +81,6 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 #games{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #games button{padding:8px 4px;min-height:52px;font-size:15px;line-height:1.25;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:400}
 #games button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none;font-weight:500}
-#bStart{position:sticky;bottom:0;z-index:1}
 #table{flex:0 1 auto;min-height:0;padding:10px 12px;display:grid;grid-auto-rows:max-content;gap:8px;border-bottom:1px solid var(--line);max-height:78%;overflow-y:auto}
 #table .pile{background:#8f1a10;color:#fff;border-radius:14px;padding:8px 12px;min-height:78px;display:flex;align-items:center;gap:12px}
 #table .pile p{flex:1;line-height:1.35}#table .pile .cards{display:flex;gap:4px;flex:none}
@@ -92,7 +93,9 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 .cd[aria-pressed=true]{transform:translateY(-8px);background:var(--paper);border-width:2.5px}
 .myturn #head{background:var(--paper);color:var(--deep);border-radius:8px;padding:2px 10px;width:max-content;max-width:100%}
 .kb.cards #table{display:none}.cards #feed{min-height:44px}.cards #rail .g{flex-basis:70px}.cards #rail{padding-bottom:6px}
-#lobby:not([hidden])~#feed{flex:1 1 34px;min-height:34px}
+#lobby:not([hidden])~#feed{flex:1 0 58px;min-height:58px;padding:7px 14px}
+#lobby .res{font-weight:500;line-height:1.35}
+@media(max-height:720px){#lobby{padding-bottom:8px}#lobIn{padding:10px 14px 12px;gap:8px}#lobT.dup{display:none}#lobby #bStart{margin:0 14px}#lobby h2{font-size:20px}#rail{padding-bottom:6px}#games .gamebtn{min-height:46px;padding:6px 14px}#lobby .quiet,#bStart{min-height:46px}#rail:not(:has(.g:nth-child(5))) .g{flex-basis:clamp(60px,calc((100vw - 58px)/4),74px)}.code{padding:4px;font-size:26px}}
 #games{grid-template-columns:1fr!important}
 #games .gamebtn{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--deep);color:#fff;box-shadow:none;font-size:18px}#games .gamebtn span{font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .gameopt{text-align:left;display:grid;gap:2px;box-shadow:inset 0 0 0 2px var(--line);font-weight:400;line-height:1.35}.gameopt span{font-size:14px;color:var(--dim)}.gameopt b{font-size:17px;font-weight:600}.gameopt[aria-pressed=true]{background:var(--paper);box-shadow:inset 0 0 0 2px var(--deep)}.gameopt[aria-pressed=true] span{color:var(--ink)}
@@ -102,8 +105,8 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 @media(prefers-reduced-motion:no-preference){.shake{animation:shake .45s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}}
 .bd #table{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:none}.bd #table>*{flex:none}
 .bd #table .bwrap{flex:0 1 min(100vw - 24px,736px);min-height:190px;container-type:size;display:grid;place-items:center}.bd #feed{flex:1 0 58px;min-height:58px;padding:7px 14px}
-@media(max-height:720px){:is(.bd,.drawing) #rail{padding:0 14px 6px}:is(.bd,.drawing) #rail .g{flex:0 0 auto;width:max-content;min-width:64px;max-width:130px}:is(.bd,.drawing) #rail .g>:not(.nm,.sub){display:none}.bd #table{padding:6px 12px;gap:6px}}
-@media(max-height:500px){#rail{padding:0 14px 6px}#rail .g{flex:0 0 auto!important;width:max-content;min-width:64px;max-width:130px}#rail .g>:not(.nm,.sub){display:none}#feed{min-height:44px}}
+@media(max-height:720px){:is(.bd,.drawing) #rail{padding:0 14px 6px}:is(.bd,.drawing) #rail .g{flex:0 0 auto;container-type:normal;width:max-content;min-width:64px;max-width:130px}:is(.bd,.drawing) #rail .g>:not(.nm,.sub){display:none}.bd #table{padding:6px 12px;gap:6px}}
+@media(max-height:500px){#rail{padding:0 14px 6px}#rail .g{flex:0 0 auto!important;container-type:normal;width:max-content;min-width:64px;max-width:130px}#rail .g>:not(.nm,.sub){display:none}#feed{min-height:44px}}
 .drawing #feed{min-height:58px;padding:7px 14px}
 .board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100cqw,100cqh);aspect-ratio:1;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff3df}
 .board button{position:relative;padding:0;margin:0;min-height:0;min-width:0;border-radius:0;background:#fff3df;display:grid;place-items:center;aspect-ratio:1;line-height:0;touch-action:manipulation}.board button:disabled{opacity:1}
@@ -161,7 +164,7 @@ dialog .big{font:700 34px/1.3 Mali,sans-serif;color:var(--deep);background:var(-
   <header><div><div id="head"></div><div id="net" role="status"></div></div><div id="clock" style="flex:none"></div><button id="bMenu">เมนู</button></header>
   <div id="rail"></div>
   <div class="sheet">
-    <section id="lobby">
+    <section id="lobby"><div id="lobIn">
       <h2 id="lobT"></h2><p id="lobP"></p>
       <div id="invite" style="display:grid;gap:10px">
         <div class="code" id="codeBig"></div>
@@ -172,7 +175,7 @@ dialog .big{font:700 34px/1.3 Mali,sans-serif;color:var(--deep);background:var(-
       <button class="quiet" id="bScore" hidden>แต้มสะสมและบทลงโทษ</button>
       <div class="chips" id="packs" role="group" aria-label="ชุดคำ"></div>
       <div class="chips" id="mins" role="group" aria-label="เวลาต่อรอบ"></div>
-      <button class="go" id="bStart"></button>
+      </div><button class="go" id="bStart"></button>
     </section>
     <section id="claim" hidden></section>
     <section id="table" hidden></section>
@@ -733,7 +736,7 @@ function reduce(evs){
   const stage=(n,dur,i=0)=>{s.stage=n;s.st=n+':'+i;s.key=s.startId+':'+s.st;s.stageT=T;s.stageDur=dur};
   const act=()=>s.ps.filter(p=>!s.gone.has(p));
   const give=(p,n)=>{const q=s.players.get(p);if(q)q.score+=n};
-  const close=(win,text)=>{s.phase='over';s.winners=win;s.votes.clear();note(text,true)};
+  const close=(win,text)=>{s.phase='over';s.winners=win;s.resT=text;s.votes.clear();note(text,true)};
   /* แต้มสะสมทั้งคืน: ที่หนึ่ง 3 ที่สอง 2 ที่สาม 1 ทุกเกมจึงมีน้ำหนักใกล้กัน */
   const podium=groups=>{let i=0;for(const g of groups){if(i>2)break;g.forEach(p=>give(p,3-i));i+=g.length}};
   const byPts=m=>[...new Set(m.values())].filter(v=>v>0).sort((a,b)=>b-a).map(v=>act().filter(p=>m.get(p)===v)).filter(g=>g.length);
@@ -964,7 +967,7 @@ const COL=['#fff3df','#ffb7c8','#a9dcf5','#c9b8f5','#ffc08f','#b9ecd8','#f5a3e0'
 function ghost(c,word,out){const d=el('div','g'+(out?' out':''));
   const eye=out?'<path d="M31 72l8 8m0-8l-8 8M61 72l8 8m0-8l-8 8" stroke="#2b0d10" stroke-width="3.5" stroke-linecap="round"/>':'<ellipse cx="35" cy="76" rx="4.5" ry="6" fill="#2b0d10"/><ellipse cx="65" cy="76" rx="4.5" ry="6" fill="#2b0d10"/><circle cx="36.5" cy="74" r="1.5" fill="#fff"/><circle cx="66.5" cy="74" r="1.5" fill="#fff"/>';
   d.innerHTML=`<svg viewBox="0 0 100 116"><path d="M12 62C12 32 28 18 50 18s38 14 38 44v44c0 6-7 8-11 2-4-5-9-5-13 0s-10 5-14 0-10-5-14 0-9 5-13 0c-4 6-11 4-11-2z" fill="${c}"/><path d="M14 74c-10 0-13 6-10 11s9 3 12-1zM86 74c10 0 13 6 10 11s-9 3-12-1z" fill="${c}"/><path d="M20 30C24 12 38 8 50 8s26 4 30 22c-18-6-42-6-60 0z" fill="#2b0d10"/><circle cx="50" cy="6" r="5" fill="#ffd94d"/>${eye}<ellipse cx="25" cy="85" rx="5" ry="3" fill="#e2442f" opacity=".45"/><ellipse cx="75" cy="85" rx="5" ry="3" fill="#e2442f" opacity=".45"/><path d="${out?'M44 92q6-6 12 0':'M45 87q5 5 10 0'}" stroke="#2b0d10" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-  if(word!=null){const s=el('span','slip',word);const n=[...word.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'')].length;if(n>5)s.style.fontSize=(n>7?12:13.5)+'px';d.append(s)}
+  if(word!=null){const s=el('span','slip',word);const n=[...word.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'')].length;if(n>8)s.classList.add('two');s.style.setProperty('--n',Math.max(3,n>8?Math.ceil(n/2)+1:n));d.append(s)}
   return d}
 const trio=[['#fff3df','กิน'],['#ffb7c8','?'],['#a9dcf5','555']];$('trio').append(...trio.map(t=>ghost(...t)));
 
@@ -1005,15 +1008,16 @@ function paint(){
   const lk=JSON.stringify([on,ng,here.length,S.round,S.phase,[...R.packs],R.min,R.opt,S.ranks,mic.on,mic.ok,S.gang.size]);
   if(!on&&lk!==lobKey){const won=S.winners.includes(me),min=GAMES[ng][2];
     $('lobT').textContent=!S.round?(R.bot?'พร้อมซ้อมแล้ว':'ชวนเพื่อนเข้าวง'):S.g==='slave'?(S.ranks.includes(me)?'เธอเป็น'+titles(S.ranks.length)[S.ranks.indexOf(me)]:'จบตา'):W?(won?'เธอรอด!':S.words.has(me)&&S.out.has(me)?'คำของเธอคือ “'+S.words.get(me)+'”':'จบรอบ'):won?'เธอชนะ!':'จบรอบ';
-    $('lobP').textContent=S.round?(W&&won&&S.words.has(me)?'คำของเธอคือ “'+S.words.get(me)+'” เล่นต่อได้เลย':'เล่นต่อ หรือเปลี่ยนเกมก็ได้'):R.bot?(ng==='word'?'บอทสามตัวจะพยายามหลอกให้เธอพิมพ์คำของตัวเอง ตอบคุยไปตามปกติ':'เล่นไพ่กับบอทสามตัว'):here.length<2?'ส่งลิงก์ให้เพื่อน แล้วเลือกเกมรอได้เลย':'ครบคนแล้วใครกดเริ่มก็ได้';
+    $('lobT').classList.toggle('dup',/^จบ(รอบ|ตา)$/.test($('lobT').textContent));$('lobP').classList.toggle('res',S.round>0);$('lobP').textContent=S.round?(W&&won&&S.words.has(me)?'คำของเธอคือ “'+S.words.get(me)+'” · ':'')+(S.resT||''):R.bot?(ng==='word'?'บอทสามตัวจะพยายามหลอกให้เธอพิมพ์คำของตัวเอง ตอบคุยไปตามปกติ':BRD[ng]?'เล่นกับบอทตัวต่อตัว':'เล่นไพ่กับบอทสามตัว'):here.length<2?'ส่งลิงก์ให้เพื่อน แล้วเลือกเกมรอได้เลย':'ครบคนแล้วใครกดเริ่มก็ได้';
     $('invite').hidden=!!R.bot||S.round>0;$('codeBig').textContent=R.code;
     const url=location.href.split('#')[0]+'#'+R.code;$('aLine').href='https://line.me/R/share?text='+encodeURIComponent('มาเล่นเกมแก๊งผีกัน รหัสวง '+R.code+'\n'+url);
     {const b=el('button','gamebtn');b.append(el('b','',gameName(ng)),el('span','','เปลี่ยนเกม'));b.onclick=gameMenu;$('games').replaceChildren(b)}
-    $('gameP').textContent=GAMES[ng][1];
+    $('gameP').textContent=GAMES[ng][1];$('gameP').hidden=S.round>0&&ng===S.g;
     $('packs').hidden=ng!=='word'&&ng!=='slave'&&!GX[ng]?.opts;$('packs').replaceChildren(...GX[ng]?GX[ng].opts?.()||[]:ng==='draw'?[]:ng==='slave'?[['fall','คิงล่ม'],['tong','ตองทับเดี่ยว โฟร์ทับคู่']].map(([k,t])=>chip(t,R.opt[k],()=>{R.opt[k]=!R.opt[k];paint()})):Object.keys(PACKS).map(k=>chip(PACKS[k][0],R.packs.has(k),()=>{if(R.packs.has(k)){if(R.packs.size>(R.packs.has('gang')&&!S.gang.size?2:1))R.packs.delete(k)}else R.packs.add(k);paint()})).concat(R.bot?[]:[chip('คำของแก๊ง ('+S.gang.size+')',S.gang.size>0&&R.packs.has('gang'),gangMenu),chip(mic.on?'ไมค์เปิดอยู่':'ฟังเสียงพูด',mic.on,micDialog)]));
+    if(!$('packs').children.length)$('packs').hidden=true;
     $('mins').replaceChildren(...(GX[ng]?GX[ng].times:ng==='slave'?[20,30,60]:ng==='draw'?[60,80,120]:[3,5,10]).map(m=>chip(GX[ng]?GX[ng].label(m):ng==='slave'?'ตาละ '+m+' วิ':ng==='draw'?'รูปละ '+m+' วิ':m+' นาที',R.min[ng]===m,()=>{R.min[ng]=m;paint()})));
     $('bStart').textContent=here.length<min?'รอเพื่อน (ต้องมี '+min+' คนขึ้นไป)':S.round?'เริ่มรอบใหม่':ng==='word'?'แปะยันต์ เริ่มเลย':ng==='slave'?'แจกไพ่':'เริ่มเลย';$('bStart').disabled=here.length<min}
-  lobKey=lk;$('bScore').hidden=S.round<1;
+  lobKey=lk;$('bScore').hidden=S.round<1;if(!on&&prev&&prev.phase!==S.phase)$('lobIn').scrollTop=0;
   if(on&&GX[S.g]){openSec();const c=ctx(me);GX[S.g].tick?.(c)}
   panel(me,on);board(me,on);table(me,on);if(mic.on)micScan();
   /* แชต */
@@ -1209,6 +1213,6 @@ setInterval(()=>{if(R){tick();if(Date.now()%5000<1000)paintSoon()}},1000);
 setInterval(()=>{if(R&&!R.bot&&!document.hidden)beat()},9000);
 const vv=window.visualViewport;const fit=()=>{if(vv){document.documentElement.style.setProperty('--h',vv.height+'px');$('room').style.top=vv.offsetTop+'px';/* คีย์บอร์ดเปิดอยู่ = กำลังพิมพ์ และจอเตี้ยลงจากเดิมมาก จอเตี้ยเฉย ๆ ไม่นับ */if(fit.w!==innerWidth){fit.w=innerWidth;fit.max=0}fit.max=Math.max(fit.max,vv.height);document.body.classList.toggle('kb',/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)&&vv.height<fit.max*.78);if(R&&!$('pad').hidden)sizePad()}};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);addEventListener('focusin',fit);addEventListener('focusout',()=>setTimeout(fit));fit()}
 if(self.ResizeObserver)new ResizeObserver(()=>{$('feed').scrollTop=$('feed').scrollHeight}).observe($('feed'));
-if(window.__TEST)window.__g={BRD,pos,think,isMeld,allMelds,darkPlan,DPT,ctx,QUIZ,CARD,GX,snd,mic,inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
+if(window.__TEST)window.__g={ghost,BRD,pos,think,isMeld,allMelds,darkPlan,DPT,ctx,QUIZ,CARD,GX,snd,mic,inHand,legal,hit,WORDS,PACKS,SPY,DRAW,cv,get S(){return S},get R(){return R},emit,ids:()=>[...R.log.keys()].sort().join()};
 }
 </script></body></html>
