@@ -100,6 +100,8 @@ a.line{display:flex;align-items:center;justify-content:center;text-align:center;
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.fx i{position:absolute;top:-40px;width:18px;height:28px;border:2px solid var(--deep);animation:fall 2s ease-in forwards}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:no-preference){.shake{animation:shake .45s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}}
+.bomb{display:flex;align-items:center;gap:12px}.bomb>div{min-width:0}.bomb svg{flex:none;width:72px;height:72px;overflow:visible}.bigpass{min-height:84px;font-size:20px;width:100%}
+@media(prefers-reduced-motion:no-preference){.bomb.live svg{animation:wob .5s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.06)}}.bomb.live .spark{animation:sp .25s steps(2) infinite}@keyframes sp{to{fill:#fff3df}}}
 .bigq{font-size:22px!important;line-height:1.35!important}
 .quiz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quiz button{min-height:56px;padding:8px;line-height:1.25;box-shadow:inset 0 0 0 2px var(--deep)}.quiz button:disabled{opacity:1}.quiz [aria-pressed=true]{background:var(--ink);color:#fff}.quiz .yes{background:#1f7a3f!important;color:#fff;box-shadow:none}.quiz .wrong{background:var(--red)!important;text-decoration:line-through}
 .melds{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.meld{flex:none;position:relative;display:flex;padding-bottom:18px}.meld .cd{width:30px;font-size:14px;margin-right:-7px;border-radius:5px;background:#fff}.meld .cd svg{width:12px;height:12px}.meld small{position:absolute;left:0;bottom:0;font-size:13px;line-height:1.2;color:var(--dim);white-space:nowrap}
@@ -559,8 +561,32 @@ GX.dummy={
         else row.append(b('รอตาของเธอ','go',null,true));n.push(row)}
       return n}]},
   times:[30,45,60],unit:1e3,label:m=>'ตาละ '+m+' วิ',def:45};
-const MENU=['word','slave','dummy','spy','wolf','draw','card','quiz'],BOTMENU=['word','slave','dummy'],MAXP={slave:8,dummy:4};
-const GAMES={dummy:['ดัมมี่','จั่ว เก็บ เกิด ฝาก แล้วน็อคให้ได้ก่อน เล่น 2-4 คน',2],wolf:['มนุษย์หมาป่า','หมาป่าจับคนตอนกลางคืน ชาวบ้านโหวตหาตอนกลางวัน เกมเป็นกรรมการให้',5],card:['ไพ่คำถามและคำท้า','ผลัดกันเปิดไพ่ เลือกตอบความจริงหรือทำคำท้า เพื่อนเป็นคนตัดสิน',2],quiz:['ควิซแข่งกันตอบ','สิบข้อ ตอบพร้อมกัน ใครถูกและเร็วได้คะแนนมากกว่า',2],slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน คนแรกเป็นคิง คนสุดท้ายเป็นสลาฟ',2],word:['คำต้องห้าม','ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดคือตกรอบ',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
+/* ระเบิดเวลา: เวลาระเบิดสุ่มไว้ตอนเริ่ม ทุกเครื่องนับเอง วงจึงเล่นต่อได้แม้คนเริ่มหลุด แต่จอไม่บอกว่าเหลือเท่าไร */
+const CATS=`ผลไม้|ผัก|สัตว์สี่ขา|สัตว์ทะเล|นก|แมลง|ดอกไม้|จังหวัดในภาคเหนือ|จังหวัดในภาคอีสาน|จังหวัดในภาคใต้|ประเทศในเอเชีย|ประเทศในยุโรป|เมืองหลวงของประเทศต่าง ๆ|สถานที่เที่ยวในไทย|ทะเลหรือเกาะในไทย|ห้างในไทย|สถานีรถไฟฟ้า|ถนนในกรุงเทพ|อาหารตามสั่ง|ก๋วยเตี๋ยวหรือเมนูเส้น|ส้มตำและเมนูอีสาน|ขนมไทย|ของกินในเซเว่น|เมนูไข่|ไอศกรีมรสต่าง ๆ|ท็อปปิงชานม|เครื่องดื่มในคาเฟ่|ของปิ้งย่าง|เครื่องปรุงในครัว|อาหารญี่ปุ่น|ขนมกรุบกรอบ|ยี่ห้อรถยนต์|ยี่ห้อมือถือหรือคอม|ยี่ห้อเสื้อผ้าหรือรองเท้า|ยี่ห้อเครื่องสำอาง|แอปในมือถือ|ธนาคารในไทย|ร้านอาหารแบบมีสาขา|นักร้องหรือวงดนตรีไทย|วง K-pop|ดาราไทย|ละครหรือซีรีส์ไทย|หนังผี|การ์ตูนหรืออนิเมะ|ตัวละครดิสนีย์|ซูเปอร์ฮีโร่|เกมในมือถือหรือคอม|ทีมฟุตบอล|กีฬา|เครื่องดนตรี|ผีไทย|ของในห้องน้ำ|ของในครัว|ของในกระเป๋า|ของในห้องเรียน|ของที่ใช้แบตเตอรี่|ของที่เป็นสีแดง|ของที่เป็นทรงกลม|ของที่มีกลิ่นแรง|ของที่เจอในงานวัด|ของที่เจอในงานแต่ง|อาชีพ|วิชาเรียน|ส่วนต่าง ๆ ของร่างกาย|สีต่าง ๆ|ภาษาต่าง ๆ|ข้ออ้างเวลามาสาย|ข้ออ้างเวลาไม่ตอบแชต|คำพูดติดปากของแม่|เรื่องที่คนชอบบ่น|คำที่มีคำว่า ใจ|คำที่มีคำว่า น้ำ|คำที่ขึ้นต้นด้วย ก|คำที่ขึ้นต้นด้วย ม|คำที่ขึ้นต้นด้วย ส`.split('|');
+const BOMB='<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M50 24c4-12 12-14 19-9" fill="none" stroke="#2b0d10" stroke-width="4" stroke-linecap="round"/><path class="spark" d="M70 4l2 6 6 1-5 4 2 7-6-4-6 3 2-6-4-5 6-1z" fill="#d7301f"/><path d="M43 20l13 7-5 9-13-7z" fill="#2b0d10"/><circle cx="34" cy="48" r="26" fill="#2b0d10"/><circle cx="26" cy="47" r="3" fill="#fff3df"/><circle cx="42" cy="47" r="3" fill="#fff3df"/><path d="M29 56q5 5 10 0" fill="none" stroke="#fff3df" stroke-width="3" stroke-linecap="round"/></svg>';
+GX.bomb={
+  valid:e=>Number.isInteger(e.fuse)&&e.fuse>=5e3&&e.fuse<=15e4&&e.ps.includes(e.first)&&Array.isArray(e.cs)&&e.cs.length===6&&e.cs.every(c=>CATS.includes(c)),
+  start(s,e,A){Object.assign(s.x,{fuse:e.fuse,cs:e.cs,ci:0,cur:e.first,n:0,boom:null});this.show(s,A)},
+  show(s,A){const y=s.x;s.used.push(y.cs[y.ci]);A.note('หมวด: '+y.cs[y.ci],true);A.stage('ready',6e3,y.ci)},
+  light(s,A){const y=s.x;A.note('จุดชนวนแล้ว! เริ่มที่ '+A.nm(y.cur));A.stage('hot',y.fuse,0)},
+  to(s){const i=s.ps.indexOf(s.x.cur);for(let k=1;k<=s.ps.length;k++){const q=s.ps[(i+k)%s.ps.length];if(!s.gone.has(q))return q}},
+  pass(s){s.x.cur=this.to(s);s.x.n++},
+  on(s,e,A){const y=s.x;if(s.stage==='ready'){if(e.a==='go'&&e.by===y.cur)this.light(s,A);else if(e.a==='swap'&&y.ci<y.cs.length-1){y.ci++;this.show(s,A)}}else if(e.a==='pass'&&e.by===y.cur&&e.n===y.n)this.pass(s)},
+  msg(s,e,A){if(s.stage==='hot'&&e.by===s.x.cur)this.pass(s)},
+  time(s,A){const y=s.x;if(s.stage==='ready')return this.light(s,A);y.boom=y.cur;const w=A.act().filter(p=>p!==y.cur);w.forEach(p=>A.give(p,1));A.close(w,'ตูม! ระเบิดคามือ '+A.nm(y.cur)+' (ส่งกันไป '+y.n+' ครั้ง)')},
+  leave(s,w){if(w===s.x.cur)this.pass(s)},
+  /* วงเดิมนั่งที่เดิม คนที่โดนระเบิดลูกก่อนได้เริ่มลูกใหม่ */
+  async deal(ps,deal){const old=S.g==='bomb'&&S.x,same=old&&S.ps.length===ps.length&&ps.every(p=>S.ps.includes(p)),d=R.min.bomb*1e3;return{o:{ps:same?[...S.ps]:ps,first:old&&ps.includes(old.boom)?old.boom:ps[0],cs:deal(CATS,6),fuse:Math.round(d*(.5+Math.random()))}}},
+  mine:(s,me)=>s.stage==='hot'&&s.x.cur===me,
+  hint:me=>S.stage==='hot'&&S.x.cur===me?'พิมพ์คำตอบก็ส่งต่อได้':'',
+  mark(p,on){const y=S.x;return on?[y.cur===p?'ระเบิด!':null,false,y.cur===p?'ถืออยู่':S.stage==='hot'&&this.to(S)===p?'คนต่อไป':'']:[y.boom===p?'ตูม!':null,y.boom===p,y.boom&&y.boom!==p?'รอด':'']},
+  panel(c){const y=S.x,{me,inn,nm,bt,row,send}=c,mine=y.cur===me,cat=y.cs[y.ci];
+    const b=live=>{const d=el('div','bomb'+(live?' live':'')+(mine?' mine':''));d.innerHTML=BOMB;const t=el('div');t.append(el('p','',mine?'ระเบิดอยู่ที่เธอ!':'ระเบิดอยู่ที่ '+nm(y.cur)),el('h2','bigq',cat));d.append(t);return d};
+    if(S.stage==='ready')return['r'+y.ci,()=>[b(false),el('p','','พูดคำในหมวดนี้ห้ามซ้ำกัน แล้วแตะส่งต่อ '+(mine?'เธอเริ่มก่อน':nm(y.cur)+' เริ่มก่อน')),...(inn?[row(...(y.ci<y.cs.length-1?[bt('เปลี่ยนหมวด','quiet',()=>send('swap'))]:[]),...(mine?[bt('เริ่มเลย','go',()=>send('go'))]:[]))]:[])]];
+    return['h'+y.n,()=>[b(true),...(mine&&inn?[bt('ตอบแล้ว ส่งให้ '+nm(this.to(S)),'go bigpass',()=>send('pass',{n:y.n}))]:[el('p','',this.to(S)===me?'เธอเป็นคนต่อไป คิดคำไว้เลย':'ต่อไป '+nm(this.to(S)))])]]},
+  times:[20,40,70],unit:1e3,label:m=>({20:'ชนวนสั้น',40:'ชนวนกลาง',70:'ชนวนยาว'})[m],def:40};
+const MENU=['word','bomb','slave','dummy','spy','wolf','draw','card','quiz'],BOTMENU=['word','slave','dummy'],MAXP={slave:8,dummy:4};
+const GAMES={bomb:['ระเบิดเวลา','พูดคำตามหมวดแล้วส่งระเบิดต่อ ใครถืออยู่ตอนระเบิดแพ้',2],dummy:['ดัมมี่','จั่ว เก็บ เกิด ฝาก แล้วน็อคให้ได้ก่อน เล่น 2-4 คน',2],wolf:['มนุษย์หมาป่า','หมาป่าจับคนตอนกลางคืน ชาวบ้านโหวตหาตอนกลางวัน เกมเป็นกรรมการให้',5],card:['ไพ่คำถามและคำท้า','ผลัดกันเปิดไพ่ เลือกตอบความจริงหรือทำคำท้า เพื่อนเป็นคนตัดสิน',2],quiz:['ควิซแข่งกันตอบ','สิบข้อ ตอบพร้อมกัน ใครถูกและเร็วได้คะแนนมากกว่า',2],slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน คนแรกเป็นคิง คนสุดท้ายเป็นสลาฟ',2],word:['คำต้องห้าม','ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดคือตกรอบ',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
 const gameName=g=>GAMES[g][0].replace('\u200b','');
 
 /* ตรวจคำ: รวมรูปสระอำ/แ ที่พิมพ์คนละแบบ ตัดช่องว่างและตัวลากยาว */
@@ -732,7 +758,7 @@ function add(es,live){let n=0;for(const e of es)if(valid(e)&&!R.log.has(e.id)&&R
   if(n){if(!R.bot)store.set('log3:'+R.code,[...R.log.values()]);paintSoon()}}
 function emit(k,x={},by=R.me){const e={id:rid(12),by,l:R.l+1,t:Date.now(),k,...x};add([e],true);post({k:'ev',e});return e}
 function deadline(id,v){if(v){R.dl[id]=v;store.set('dl:'+R.code,R.dl)}return R.dl[id]}
-const VER=4;/* ไพ่ในมือ: ล็อกด้วยกุญแจของเจ้าของ เพื่อนในวงและตัวกลางเปิดไม่ได้ */
+const VER=5;/* ไพ่ในมือ: ล็อกด้วยกุญแจของเจ้าของ เพื่อนในวงและตัวกลางเปิดไม่ได้ */
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),EC={name:'ECDH',namedCurve:'P-256'};
 const shared=(priv,pub)=>crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 async function seal(pk,o){const k=await crypto.subtle.generateKey(EC,false,['deriveKey']),pub=await crypto.subtle.importKey('raw',un64(pk),EC,false,[]),iv=crypto.getRandomValues(new Uint8Array(12));
@@ -768,11 +794,12 @@ const snd={off:!!store.get('mute'),ac:null};
 addEventListener('pointerup',()=>{try{snd.ac??=new(self.AudioContext||self.webkitAudioContext)();if(snd.ac.state!=='running')snd.ac.resume()}catch{}},true);
 /* ไม่เล่นเสียงตอนไมค์เปิด เพราะทำให้การฟังเสียงบน iPhone ค้าง */
 function play(name){const a=snd.ac;if(snd.off||mic.on||!a||a.state!=='running'||document.hidden)return;
-  const T={turn:[[660,0,.12],[880,.13,.2]],out:[[330,0,.18,'sawtooth'],[247,.18,.18,'sawtooth'],[165,.36,.45,'sawtooth']],win:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.4]],good:[[784,0,.1],[1175,.1,.22]],start:[[392,0,.12],[523,.12,.12],[659,.24,.24]],tick:[[1000,0,.05]],card:[[220,0,.05,'triangle']]}[name];
+  const T={turn:[[660,0,.12],[880,.13,.2]],out:[[330,0,.18,'sawtooth'],[247,.18,.18,'sawtooth'],[165,.36,.45,'sawtooth']],win:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.4]],good:[[784,0,.1],[1175,.1,.22]],start:[[392,0,.12],[523,.12,.12],[659,.24,.24]],tick:[[1000,0,.05]],boom:[[110,0,.5,'sawtooth'],[70,.04,.9,'sawtooth'],[48,.1,1.2,'sawtooth']],card:[[220,0,.05,'triangle']]}[name];
   for(const[f,t,d,w]of T){const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=w||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(w==='sawtooth'?.07:.16,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.02)}}
 function burst(kind){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=el('div','fx '+kind);b.setAttribute('aria-hidden','true');for(let i=0;i<(kind==='win'?26:9);i++){const s=el('i');s.style.cssText=`left:${Math.random()*100}%;--x:${(Math.random()-.5)*160}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.35}s;background:${pick(['#ffd94d','#fff3df','#ffb7c8','#a9dcf5'])}`;b.append(s)}document.body.append(b);setTimeout(()=>b.remove(),2600)}
 function react(prev,me){if(!prev||Date.now()-(R.liveT||0)>1500)return;
   if(S.startId!==prev.startId)return play('start');
+  if(S.phase==='over'&&prev.phase==='playing'&&S.g==='bomb'&&S.x.boom){play('boom');burst(S.x.boom===me?'out':'win');$('room').classList.add('shake');setTimeout(()=>$('room').classList.remove('shake'),500);return}
   if(S.phase==='over'&&prev.phase==='playing'){if(S.winners.includes(me)){play('win');burst('win')}else play('out');return}
   if(S.pun&&S.pun.id!==prev.pun?.id){play('out');burst('out');return}
   if(S.out.size>prev.out.size){play('out');burst('out');$('room').classList.add('shake');setTimeout(()=>$('room').classList.remove('shake'),500);return}
@@ -844,7 +871,7 @@ function paint(){
   tick();react(prev,me);
   /* ผี */
   const show=S.phase!=='lobby'?S.ps.map(p=>S.players.get(p)).concat(here.filter(p=>!S.ps.includes(p.id))):here.slice();
-  if((S.g==='slave'||S.g==='dummy')&&S.phase!=='lobby'){const i=show.findIndex(p=>p.id===me);if(i>0)show.unshift(...show.splice(i,S.ps.length-i))}/* เรียงตามลำดับที่นั่ง เริ่มจากเรา */
+  if((S.g==='slave'||S.g==='dummy'||S.g==='bomb')&&S.phase!=='lobby'){const i=show.findIndex(p=>p.id===me);if(i>0)show.unshift(...show.splice(i,S.ps.length-i))}/* เรียงตามลำดับที่นั่ง เริ่มจากเรา */
   else show.sort((a,b)=>(b.id===me)-(a.id===me));
   const now=Date.now(),off=p=>!p.bot&&p.id!==me&&now-(R.seen.get(p.id)||0)>30000;
   const mark=p=>{/* [คำบนยันต์, ตกรอบ, บรรทัดล่าง] */
@@ -1002,9 +1029,11 @@ function drawTools(){const svg=(d,l,f)=>{const b=el('button');b.type='button';b.
 const chip=(t,p,f)=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',p);b.onclick=f;return b};
 const quiet=p=>{if(S.out.has(p)||!S.words.has(p))return false;return Date.now()-Math.max(S.last.get(p)||0,S.startT||0)>60000};
 function tick(){if(!S||!R)return;const C=$('clock'),d=R.dl[S.key];if(S.phase!=='playing'||!d){C.textContent='';return}
-  const s=Math.max(0,Math.ceil((d-Date.now())/1000));C.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const hide=S.g==='bomb'&&S.stage==='hot';
+  const s=Math.max(0,Math.ceil((d-Date.now())/1000));C.textContent=hide?'?':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(hide&&s>0&&snd.last!==S.key+s){snd.last=S.key+s;play('tick')}
   if(s<=1&&S.g==='slave'&&S.stage==='turn'&&S.sl.cur===R.me&&!S.sl.top&&R.autoKey!==S.key){const o=legal(inHand()).filter(c=>c.length===1)[0];if(o){R.autoKey=S.key;emit('play',{r:S.round,st:S.st,c:o});return}}
-  if(s<=5&&s>0&&snd.last!==S.key+s){snd.last=S.key+s;play('tick')}
+  if(!hide&&s<=5&&s>0&&snd.last!==S.key+s){snd.last=S.key+s;play('tick')}
   if(s<=0&&R.timed!==S.key){R.timed=S.key;const r=R,k=S.key;setTimeout(()=>{if(R===r&&S.phase==='playing'&&S.key===k)emit('time',{r:S.round,st:S.st})},Math.random()*900)}}
 const dlg=$('dlg');
 function show(k,...n){dlgFor=k;$('dlgIn').replaceChildren(...n);if(!dlg.open)dlg.showModal()}
