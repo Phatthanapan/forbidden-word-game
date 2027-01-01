@@ -426,8 +426,60 @@ GX.quiz={
     return[(sh?'a':'q')+(my||''),()=>{const g=el('div','quiz');g.append(...perm.map(i=>{const b=bt(q[i],'',()=>send('ans',{i}));b.disabled=sh||!!my||!inn;b.setAttribute('aria-pressed',my===i);if(sh&&i===1)b.classList.add('yes');if(sh&&my===i&&i!==1)b.classList.add('wrong');return b}));
       return[el('p','','ข้อ '+(y.i+1)+' จาก 10'),el('h2','bigq',q[0]),g,...(sh&&inn?[bt(y.i<9?'ข้อต่อไป':'ดูผล','go',()=>send('next'))]:[])]}]},
   times:[10,15,20],unit:1e3,label:m=>'ข้อละ '+m+' วิ',def:15};
-const MENU=['word','slave','spy','draw','card','quiz'];
-const GAMES={card:['ไพ่คำถามและคำท้า','ผลัดกันเปิดไพ่ เลือกตอบความจริงหรือทำคำท้า เพื่อนเป็นคนตัดสิน',2],quiz:['ควิซแข่งกันตอบ','สิบข้อ ตอบพร้อมกัน ใครถูกและเร็วได้คะแนนมากกว่า',2],slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน คนแรกเป็นคิง คนสุดท้ายเป็นสลาฟ',2],word:['คำต้องห้าม','ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดคือตกรอบ',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
+/* มนุษย์หมาป่า: เครื่องของคนเริ่มเกมเป็นกรรมการ รู้บทบาททุกคนแต่ไม่แสดงบนจอ ทุกคนต้องแตะเลือกทุกคืน จะได้ไม่มีใครดูออก */
+const ROLE={wolf:'หมาป่า',seer:'ผู้หยั่งรู้',doc:'หมอ',vil:'ชาวบ้าน'};
+GX.wolf={
+  valid:e=>!!e.sec&&e.ps.length>4&&e.ps.every(p=>str(e.sec[p],1500))&&e.ps.includes(e.by)&&[1,2,3].includes(e.nw),
+  live:s=>s.ps.filter(p=>!s.gone.has(p)&&!s.x.dead.has(p)),
+  start(s,e,A){Object.assign(s.x,{dur:e.dur,nw:e.nw,dead:new Map,acts:new Map,votes:new Map,sees:[],ready:new Set,n:0,day:0});A.note('หมู่บ้านนี้มีหมาป่า '+e.nw+' ตัว ผู้หยั่งรู้ 1 คน หมอ 1 คน',true);this.night(s,A)},
+  night(s,A){const y=s.x;y.day++;y.acts=new Map;y.tries=0;A.note('คืนที่ '+y.day+' ทุกคนหลับตา…',true);A.stage('night',45e3,++y.n)},
+  wait(s,A,st){s.x.tries=0;A.stage(st,2e4,++s.x.n)},
+  tally(s,A){const y=s.x,c=new Map;for(const w of y.votes.values())c.set(w,(c.get(w)||0)+1);const t=[...c].sort((a,b)=>b[1]-a[1]);
+    if(!t.length||t[0][0]==='-'||t[1]?.[1]===t[0][1]){A.note('วันนี้ไม่มีใครถูกขับออกจากหมู่บ้าน',true);return this.night(s,A)}
+    y.hang=t[0][0];A.note('หมู่บ้านลงมติขับ '+A.nm(y.hang)+' ออก…');this.wait(s,A,'judge')},
+  check(s,A){const y=s.x,L=this.live(s);if(s.stage==='night'&&L.every(p=>y.acts.has(p)))this.wait(s,A,'dawn');
+    else if(s.stage==='day'&&L.filter(p=>y.ready.has(p)).length>L.length/2)this.vote(s,A);
+    else if(s.stage==='vote'){for(const[p,w]of y.votes)if(!L.includes(p)||(w!=='-'&&!L.includes(w)))y.votes.delete(p);if(L.every(p=>y.votes.has(p)))this.tally(s,A)}},
+  vote(s,A){s.x.votes=new Map;A.note('ถึงเวลาโหวต ใครคือหมาป่า',true);A.stage('vote',6e4,++s.x.n)},
+  kill(s,p,role,A,how){s.x.dead.set(p,role);A.note(A.nm(p)+how+' '+A.nm(p)+'เป็น'+ROLE[role],true)},
+  on(s,e,A){const y=s.x,gm=e.by===s.dealer,al=this.live(s).includes(e.by);
+    if(gm&&e.a==='fin'&&(e.end==='wolf'||e.end==='vil')&&e.roles&&s.ps.every(p=>ROLE[e.roles[p]])){y.roles=e.roles;const w=s.ps.filter(p=>!s.gone.has(p)&&(e.roles[p]==='wolf')===(e.end==='wolf'));w.forEach(p=>A.give(p,e.end==='wolf'?3:2));
+      return A.close(w,(e.end==='wolf'?'หมาป่าครองหมู่บ้าน! ':'ชาวบ้านชนะ! ')+'หมาป่าคือ '+s.ps.filter(p=>e.roles[p]==='wolf').map(A.nm).join(', '))}
+    if(s.stage==='dawn'&&gm&&e.a==='dawn'){if(str(e.see,900))y.sees.push(e.see);if(e.dead!=null&&this.live(s).includes(e.dead)&&ROLE[e.role])this.kill(s,e.dead,e.role,A,' ถูกหมาป่าจับไปเมื่อคืน');else A.note('เช้าแล้ว เมื่อคืนทุกคนปลอดภัย',true);y.ready=new Set;return A.stage('day',y.dur,++y.n)}
+    if(s.stage==='judge'&&gm&&e.a==='judge'&&ROLE[e.role]){if(this.live(s).includes(y.hang))this.kill(s,y.hang,e.role,A,' ถูกขับออกจากหมู่บ้าน');return this.night(s,A)}
+    if(!al)return;
+    if(s.stage==='night'&&e.a==='act'&&str(e.ct,900)&&!y.acts.has(e.by)){y.acts.set(e.by,e.ct);this.check(s,A)}
+    else if(s.stage==='day'&&e.a==='ready'){y.ready.add(e.by);this.check(s,A)}
+    else if(s.stage==='vote'&&e.a==='vote'&&e.who!==e.by&&(e.who==='-'||this.live(s).includes(e.who))){y.votes.set(e.by,e.who);this.check(s,A)}},
+  msg(s,e,A,f){if(s.ps.includes(e.by)&&!this.live(s).includes(e.by))f.dead=true},
+  time(s,A){const y=s.x;if(s.stage==='night')this.wait(s,A,'dawn');else if(s.stage==='day')this.vote(s,A);else if(s.stage==='vote')this.tally(s,A);
+    else if(++y.tries>5)A.close([],'เครื่องของ '+A.nm(s.dealer)+' ที่เป็นกรรมการหลุดนานเกินไป จบเกมโดยไม่นับแต้ม');else A.stage(s.stage,2e4,++y.n)},
+  leave(s,w,A){if(w===s.dealer)return A.close([],A.nm(w)+' ที่เป็นกรรมการออกจากวง จบเกมโดยไม่นับแต้ม');this.check(s,A)},
+  async deal(ps){const n=ps.length,nw=n>9?3:n>6?2:1,o=shuffle(ps),roles={};o.forEach((p,i)=>roles[p]=i<nw?'wolf':i===nw?'seer':i===nw+1?'doc':'vil');const W=o.slice(0,nw),sec={};for(const p of ps)sec[p]=await sealFor(p,{role:roles[p],...(roles[p]==='wolf'?{mates:W.filter(x=>x!==p)}:{})});return{o:{nw,sec},master:{roles}}},
+  tick(c){const y=S.x,m=c.master,sec=c.sec,L=this.live(S);
+    if(sec?.role==='seer'){const V=R.vis?.id===S.startId?R.vis:R.vis={id:S.startId,n:0,list:[]};if(V.n<y.sees.length){const from=V.n;V.n=y.sees.length;(async()=>{for(const t of y.sees.slice(from))try{V.list.push(await unseal(t))}catch{}panKey='';paintSoon()})()}}
+    if(!m)return;const ro=m.roles,w=L.filter(p=>ro[p]==='wolf').length,end=!w?'vil':w>=L.length-w?'wolf':null;
+    if(end)return c.once('fin',900,()=>c.send('fin',{end,roles:ro}));
+    if(S.stage==='judge')c.once('j',900,()=>c.send('judge',{role:ro[y.hang]}));
+    if(S.stage==='dawn')c.once('d',900,async()=>{const pk={};for(const[p,t]of y.acts)try{pk[p]=(await unseal(t)).who}catch{}
+      const v=L.filter(p=>ro[p]==='wolf'&&L.includes(pk[p])&&ro[pk[p]]!=='wolf').map(p=>pk[p]),cnt=x=>v.filter(z=>z===x).length,mx=Math.max(0,...v.map(cnt)),doc=L.find(p=>ro[p]==='doc'),seer=L.find(p=>ro[p]==='seer');
+      let dead=v.length?pick(v.filter(x=>cnt(x)===mx)):null;if(doc&&dead&&pk[doc]===dead&&m.last!==dead)dead=null;if(doc)m.last=pk[doc];store.set('ms:'+R.code,R.master);
+      const see=seer&&L.includes(pk[seer])?await sealFor(seer,{who:pk[seer],wolf:ro[pk[seer]]==='wolf'}):null;
+      if(S.key===c.key)c.send('dawn',{dead,role:dead?ro[dead]:null,see})})},
+  mute:me=>S.stage==='night'&&GX.wolf.live(S).includes(me)?'กลางคืน ห้ามคุย':null,
+  mark(p,on){const y=S.x;if(!on)return[y.roles?ROLE[y.roles[p]]:null,y.dead.has(p),''];if(y.dead.has(p))return[ROLE[y.dead.get(p)],true,'ออกจากเกม'];
+    const n=[...y.votes.values()].filter(w=>w===p).length;return[S.stage==='vote'&&n?n+' โหวต':null,false,S.stage==='night'?(y.acts.has(p)?'หลับแล้ว':'…'):S.stage==='day'&&y.ready.has(p)?'พร้อมโหวต':S.stage==='vote'&&y.votes.has(p)?'โหวตแล้ว':'']},
+  panel(c){const y=S.x,{me,inn,nm,bt,row,chips,send,sec}=c,L=this.live(S),al=L.includes(me),ro=sec?.role,V=R.vis?.id===S.startId?R.vis.list:[];
+    const who=()=>!inn?[el('p','','เกมนี้ดูไปก่อน เกมหน้าได้เล่นด้วย')]:!sec?[el('p','','กำลังเปิดบทบาท…')]:sec.bad?[el('p','','เปิดบทบาทไม่ได้ เพราะเครื่องนี้ไม่มีกุญแจเดิม')]:!al?[el('p','','เธอออกจากเกมแล้ว ดูต่อได้ แชตของเธอเห็นเฉพาะคนที่ออกแล้ว')]:[...(R.peek?[el('h2','','เธอคือ'+ROLE[ro]),...(ro==='wolf'?[el('p','',sec.mates.length?'พวกเดียวกัน: '+sec.mates.map(nm).join(', '):'เธอเป็นหมาป่าตัวเดียว')]:[]),...V.map(v=>el('p','',nm(v.who)+(v.wolf?' เป็นหมาป่า!':' ไม่ใช่หมาป่า')))]:[]),bt(R.peek?'ซ่อนบทบาท':'แตะดูบทบาทของเธอ','quiet',()=>{R.peek=!R.peek;panKey='';paint()})];
+    if(S.stage==='night')return['n'+y.acts.has(me)+al+!!R.peek+V.length,()=>{const n=who();if(!al||!sec||sec.bad)return n;if(y.acts.has(me)){n.push(el('b','','เลือกแล้ว รอคนอื่น'));return n}
+      n.push(el('b','',!R.peek?'ดูบทบาทก่อน แล้วค่อยเลือก':ro==='wolf'?'คืนนี้จะจับใคร':ro==='seer'?'อยากส่องใคร':ro==='doc'?'คืนนี้จะปกป้องใคร (ห้ามซ้ำคนเดิมสองคืนติด)':'เธอหลับอยู่ แตะชื่อใครก็ได้ ไม่มีผล แค่ให้ดูเหมือนทุกคนเลือก'));
+      if(R.peek)n.push(chips(L.filter(p=>ro==='doc'?!(R.docd?.id===S.startId&&R.docd.who===p):(p!==me&&!sec.mates?.includes(p))).map(p=>chip(nm(p),false,async()=>{if(R.acting===S.key)return;R.acting=S.key;const k=S.key,ct=await sealFor(S.dealer,{who:p});R.peek=false;if(ro==='doc')R.docd={id:S.startId,who:p};if(S.key===k)send('act',{ct})}))));return n}];
+    if(S.stage==='day')return['d'+[...y.ready].join()+!!R.peek+V.length+al,()=>{const n=who();if(al)n.push(el('b','','คุยกันว่าใครน่าสงสัย พร้อมแล้ว '+y.ready.size+'/'+L.length),y.ready.has(me)?el('p','','เธอพร้อมโหวตแล้ว เกินครึ่งเมื่อไหร่เริ่มโหวต'):bt('พร้อมโหวต','go',()=>send('ready')));return n}];
+    if(S.stage==='vote')return['v'+JSON.stringify([...y.votes])+!!R.peek+al,()=>{const n=[el('b','','ขับใครออกจากหมู่บ้าน? โหวตแล้ว '+y.votes.size+'/'+L.length)];if(al)n.push(chips([...L.filter(p=>p!==me),'-'].map(p=>chip(p==='-'?'ไม่ขับใคร':nm(p),y.votes.get(me)===p,()=>send('vote',{who:p})))));return n}];
+    return['w'+y.tries,()=>[el('b','',S.stage==='dawn'?'ใกล้เช้าแล้ว…':'กำลังเปิดบทบาท…'),...(y.tries?[el('p','','รอเครื่องของ '+nm(S.dealer)+' ที่เป็นกรรมการ ให้เปิดหน้าเกมค้างไว้')]:[])]]},
+  times:[2,3,5],unit:6e4,label:m=>'คุยวันละ '+m+' นาที',def:3};
+const MENU=['word','slave','spy','wolf','draw','card','quiz'];
+const GAMES={wolf:['มนุษย์หมาป่า','หมาป่าจับคนตอนกลางคืน ชาวบ้านโหวตหาตอนกลางวัน เกมเป็นกรรมการให้',5],card:['ไพ่คำถามและคำท้า','ผลัดกันเปิดไพ่ เลือกตอบความจริงหรือทำคำท้า เพื่อนเป็นคนตัดสิน',2],quiz:['ควิซแข่งกันตอบ','สิบข้อ ตอบพร้อมกัน ใครถูกและเร็วได้คะแนนมากกว่า',2],slave:['สลาฟ','ทิ้งไพ่ให้หมดมือก่อนเพื่อน คนแรกเป็นคิง คนสุดท้ายเป็นสลาฟ',2],word:['คำต้องห้าม','ทุกคนเห็นคำบนหน้าผากเธอ ยกเว้นตัวเธอเอง เผลอพูดคือตกรอบ',2],spy:['จับคนโกหก','ใบ้คำลับคนละคำ อย่าให้ชัดไป คนโกหกไม่รู้คำและต้องเนียน',3],draw:['วาดรูป\u200bทายคำ','ผลัดกันวาดคนละรูป ที่เหลือพิมพ์ทายในแชต',2]};
 const gameName=g=>GAMES[g][0].replace('\u200b','');
 
 /* ตรวจคำ: รวมรูปสระอำ/แ ที่พิมพ์คนละแบบ ตัดช่องว่างและตัวลากยาว */
@@ -743,11 +795,11 @@ function paint(){
   if(on&&GX[S.g]){openSec();const c=ctx(me);GX[S.g].tick?.(c)}
   panel(me,on);board(me,on);table(me,on);if(mic.on)micScan();
   /* แชต */
-  const mute=on&&S.g==='draw'&&S.stage==='draw'&&S.ps[S.draw.i]===me;$('txt').disabled=mute;$('say').lastChild.disabled=mute;if(mute&&document.activeElement===$('txt'))$('txt').blur();
-  $('txt').placeholder=!on||!S.ps.includes(me)?'พิมพ์คุย…':W?'พิมพ์คุย… ระวังหลุดปาก':mute?'เธอกำลังวาด ห้ามบอกใบ้':S.stage==='draw'?'พิมพ์คำที่ทาย':GX[S.g]?.hint?.(me)||'พิมพ์คุย…';
-  const fk=S.feed.length+':'+R.log.size+[...S.players.values()].map(p=>p.name);
+  const gm=on&&GX[S.g]?.mute?.(me),mute=!!gm||on&&S.g==='draw'&&S.stage==='draw'&&S.ps[S.draw.i]===me;$('txt').disabled=mute;$('say').lastChild.disabled=mute;if(mute&&document.activeElement===$('txt'))$('txt').blur();
+  $('txt').placeholder=!on||!S.ps.includes(me)?'พิมพ์คุย…':W?'พิมพ์คุย… ระวังหลุดปาก':gm||(mute)?gm||'เธอกำลังวาด ห้ามบอกใบ้':S.stage==='draw'?'พิมพ์คำที่ทาย':GX[S.g]?.hint?.(me)||'พิมพ์คุย…';
+  const fk=S.phase+S.out.size+(S.x?.dead?.size||0)+S.feed.length+':'+R.log.size+[...S.players.values()].map(p=>p.name);
   if(fk!==feedKey){feedKey=fk;
-    F.replaceChildren(...S.feed.slice(-150).map(f=>{if(!f.by)return el('div','n'+(f.big?' big':''),f.x);const m=el('div','m'+(f.by===me?' me':'')+(f.hit?' hit':'')+(f.clue?' clue':''));if(f.by!==me||f.clue)m.append(el('i','',(f.by===me?'เธอ':S.players.get(f.by).name)+(f.clue?' ใบ้ว่า':'')));m.append(el('span','',f.x));return m}));
+    const ghostly=!on||S.g!=='wolf'||!GX.wolf.live(S).includes(me);F.replaceChildren(...S.feed.filter(f=>!f.dead||ghostly).slice(-150).map(f=>{if(!f.by)return el('div','n'+(f.big?' big':''),f.x);const m=el('div','m'+(f.by===me?' me':'')+(f.hit?' hit':'')+(f.clue?' clue':''));if(f.by!==me||f.clue)m.append(el('i','',(f.by===me?'เธอ':S.players.get(f.by).name)+(f.clue?' ใบ้ว่า':f.dead?' (ออกจากเกมแล้ว)':'')));m.append(el('span','',f.x));return m}));
     if(S.feed.at(-1)?.by===me)F.scrollTop=F.scrollHeight}
   if(stick)F.scrollTop=F.scrollHeight;
   if(dlgFor&&S.players.has(dlgFor)&&dlg.open){const k=S.round+S.phase+S.out.has(dlgFor);if(k!==dlg.dataset.k)dlg.close()}
@@ -773,7 +825,7 @@ function panel(me,on){
 const sealFor=(p,o)=>seal(S.players.get(p).pk,o);
 async function openSec(){const r=R,id=S.startId,t=S.sec?.[r.me];if(!t||r.secId===id)return;r.secId=id;r.sec=null;let v;try{v=await unseal(t)}catch{v={bad:1}}if(R===r&&r.secId===id){r.sec={id,v};paintSoon()}}
 function ctx(me){const r=R,key=S.key,st=S.st,rd=S.round,send=(a,x)=>emit('do',{...x,r:rd,st,a});
-  return{me,send,sec:r.sec?.id===S.startId?r.sec.v:null,master:r.master?.id===S.startId?r.master.v:null,
+  return{me,key,send,sec:r.sec?.id===S.startId?r.sec.v:null,master:r.master?.id===S.startId?r.master.v:null,
     once(n,ms,f){const k=key+n;r.did??=new Set;if(r.did.has(k))return;r.did.add(k);setTimeout(()=>{if(R===r&&S.key===key&&S.phase==='playing')f()},ms)}}}
 /* ---------- โต๊ะสลาฟ ---------- */
 const SV=['<path d="M12 2a4.6 4.6 0 00-4 7 4.7 4.7 0 10 3 7.6L9.500 22h5L13 16.600A4.700 4.700 0 1016 9a4.600 4.600 0 00-4-7z"/>','<path d="M12 1l8 11-8 11-8-11z"/>','<path d="M12 22C4 15 2 11.500 2 8a5 5 0 0110-1.500A5 5 0 0122 8c0 3.500-2 7-10 14z"/>','<path d="M12 1C5 8 2 11 2 14.500A4.600 4.600 0 0010.700 17L9 22.500h6L13.300 17A4.600 4.600 0 0022 14.500C22 11 19 8 12 1z"/>'];
